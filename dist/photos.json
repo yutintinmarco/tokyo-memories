@@ -1,0 +1,43 @@
+{
+  "photos": [
+    {
+      "src": "/assets/photos/imperial-family.webp",
+      "label": "皇居 · 七人合照",
+      "fit": "contain",
+      "day": "3",
+      "destination": "3-0",
+      "featured": true
+    },
+    {
+      "src": "/assets/photos/otaguro-evening.webp",
+      "label": "大田黑公園 · 燈下紅葉",
+      "day": "1",
+      "destination": "1-5",
+      "featured": true
+    },
+    {
+      "src": "/assets/photos/university-ginkgo.webp",
+      "label": "東京大學 · 銀杏樹下",
+      "focus": "center 62%",
+      "day": "2",
+      "destination": "2-0",
+      "featured": true
+    },
+    {
+      "src": "/assets/photos/university-seated.webp",
+      "label": "東京大學 · 坐在銀杏樹下",
+      "focus": "center 77%",
+      "day": "2",
+      "destination": "2-0",
+      "featured": true
+    },
+    {
+      "src": "/assets/photos/rikugien-stroll.webp",
+      "label": "六義園 · 秋色裏的兩人",
+      "focus": "center 62%",
+      "day": "4",
+      "destination": "4-1",
+      "featured": true
+    }
+  ]
+}

@@ -1,0 +1,487 @@
+'use strict';
+
+const byId = (id) => document.getElementById(id);
+const lightbox = byId('lightbox');
+const gallery = byId('photos');
+const filterGroup = byId('filters');
+const pageSections = [byId('site-header'), byId('main'), byId('site-footer')];
+const configuredShareUrl = document.querySelector('meta[property="og:url"]').content.trim();
+let photos = [];
+let activeFilter = 'all';
+let visibleMedia = [];
+let currentMedia = 0;
+let lightboxOpener = null;
+const photoViewport = byId('lb-media');
+let photoView = { scale: 1, x: 0, y: 0 };
+
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+function trackGestures(surface, { pan, pinch, swipe }) {
+  const pointers = new Map();
+  let start;
+  let moved = false;
+  let multiTouch = false;
+
+  function measure() {
+    const [first, second] = pointers.values();
+    if (!second) return { x: first.x, y: first.y, span: 0 };
+    return {
+      x: (first.x + second.x) / 2,
+      y: (first.y + second.y) / 2,
+      span: Math.max(1, Math.hypot(second.x - first.x, second.y - first.y)),
+    };
+  }
+
+  surface.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || pointers.size === 2 || event.target.closest('video')) return;
+    if (!pointers.size) {
+      moved = false;
+      multiTouch = false;
+      start = { x: event.clientX, y: event.clientY };
+    }
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    event.target.setPointerCapture(event.pointerId);
+    if (pointers.size === 2) multiTouch = moved = true;
+  });
+  surface.addEventListener('pointermove', (event) => {
+    if (!pointers.has(event.pointerId)) return;
+    const before = measure();
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const after = measure();
+    if (!moved && Math.hypot(after.x - start.x, after.y - start.y) > 7) moved = true;
+    if (after.span) pinch(after.span / before.span, before, after);
+    else if (moved) pan(after.x - before.x, after.y - before.y);
+  });
+  function finish(event) {
+    if (!pointers.delete(event.pointerId)) return;
+    if (event.type !== 'pointerup' || pointers.size || multiTouch || !moved || event.pointerType !== 'touch') return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) swipe?.(dx > 0 ? -1 : 1);
+  }
+  for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) surface.addEventListener(eventName, finish);
+  return () => moved;
+}
+
+function element(tag, className, text) {
+  const item = document.createElement(tag);
+  if (className) item.className = className;
+  if (text !== undefined) item.textContent = text;
+  return item;
+}
+
+function image(src, alt, loading = 'lazy') {
+  const result = element('img');
+  result.src = src;
+  result.alt = alt;
+  result.loading = loading;
+  result.decoding = 'async';
+  return result;
+}
+
+function button(className, label) {
+  const result = element('button', className, label);
+  result.type = 'button';
+  return result;
+}
+
+function mediaTile(entry, collection, index, showLabel = true) {
+  const tile = button('tile');
+  tile.setAttribute('aria-label', (entry.type === 'video' ? '播放 ' : '放大 ') + entry.label);
+  if (entry.fit === 'contain') tile.classList.add('photo-contain');
+  if (entry.focus) tile.style.setProperty('--focus', entry.focus);
+  if (entry.type === 'video') {
+    if (entry.poster) tile.append(image(entry.poster, '', 'lazy'));
+    tile.append(element('span', 'play', '▶'));
+  } else {
+    tile.append(image(entry.src, ''));
+  }
+  if (showLabel) tile.append(element('span', 'tag', entry.label));
+  tile.addEventListener('click', () => openLightbox(collection, index, tile));
+  return tile;
+}
+
+const filters = [
+  ['all', '全部'],
+  ...album.days.map((entry, index) => [String(index), 'Day ' + (index + 1), entry.date]),
+];
+const filterButtons = filters.map(([value, label, date]) => {
+  const chip = button('chip', label);
+  chip.setAttribute('aria-controls', 'photos');
+  if (date) {
+    chip.title = date;
+    chip.setAttribute('aria-label', label + '，' + date);
+  }
+  chip.addEventListener('click', () => selectFilter(value));
+  filterGroup.append(chip);
+  return chip;
+});
+const galleryCount = element('span', 'count');
+galleryCount.setAttribute('role', 'status');
+filterGroup.append(galleryCount);
+
+function selectFilter(value) {
+  activeFilter = value;
+  const matches = photos.filter((item) =>
+    activeFilter === 'all' || String(item.day) === activeFilter
+  );
+  filterButtons.forEach((item, index) => {
+    const selected = filters[index][0] === activeFilter;
+    item.classList.toggle('active', selected);
+    item.setAttribute('aria-pressed', String(selected));
+  });
+
+  galleryCount.textContent = matches.length + ' 項';
+  gallery.replaceChildren();
+  if (matches.length) {
+    gallery.append(...matches.map((entry, index) => mediaTile(entry, matches, index)));
+    return;
+  }
+  const message = activeFilter === 'all' ? '暫未收錄相片。' : '這一天暫未收錄相片。';
+  gallery.append(element('p', 'empty', message));
+}
+
+function renderCollections() {
+  const { cover, postcards } = album;
+  const coverImage = byId('cover-image');
+  if (coverImage.getAttribute('src') !== cover.src) coverImage.src = cover.src;
+  coverImage.alt = cover.alt;
+  byId('cover-label').textContent = cover.label;
+
+  postcards.forEach((entry, index) => {
+    const card = element('article', 'postcard');
+    const english = element('small', '', entry.english);
+    english.lang = 'en';
+    card.append(mediaTile(entry, postcards, index, false), element('h3', '', entry.label), english);
+    byId('cards').append(card);
+  });
+
+}
+
+function setupFootprints() {
+  const filters = byId('foot-days');
+  const map = document.querySelector('.foot-map');
+  const groups = [...byId('foot-list').querySelectorAll('[data-day]')];
+  const pins = [...map.querySelectorAll('.foot-pin')];
+  const places = [...byId('foot-list').querySelectorAll('[data-place]')];
+  const selection = byId('foot-selection');
+  const prompt = byId('foot-prompt');
+  const zoomIn = byId('foot-zoom-in');
+  const zoomOut = byId('foot-zoom-out');
+  const reset = byId('foot-reset');
+  const { width, height } = map.viewBox.baseVal;
+  const view = { scale: 1, x: 0, y: 0 };
+  let activeDay = 'all';
+
+  function renderMap() {
+    const visibleWidth = width / view.scale;
+    const visibleHeight = height / view.scale;
+    view.x = clamp(view.x, 0, width - visibleWidth);
+    view.y = clamp(view.y, 0, height - visibleHeight);
+    map.setAttribute('viewBox', [view.x, view.y, visibleWidth, visibleHeight].join(' '));
+    map.toggleAttribute('data-zoomed', view.scale > 1);
+    zoomOut.disabled = reset.disabled = view.scale === 1;
+    zoomIn.disabled = view.scale === 4;
+  }
+
+  function zoomMap(scale, from, to = from) {
+    const rect = map.getBoundingClientRect();
+    const next = clamp(scale, 1, 4);
+    view.x += ((from.x - rect.left) / view.scale - (to.x - rect.left) / next) * width / rect.width;
+    view.y += ((from.y - rect.top) / view.scale - (to.y - rect.top) / next) * height / rect.height;
+    view.scale = next;
+    renderMap();
+  }
+
+  function zoomFromCenter(multiplier) {
+    const rect = map.getBoundingClientRect();
+    zoomMap(view.scale * multiplier, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+  }
+
+  const mapWasDragged = trackGestures(map, {
+    pan(dx, dy) {
+      if (view.scale === 1) return;
+      const rect = map.getBoundingClientRect();
+      view.x -= dx * width / (rect.width * view.scale);
+      view.y -= dy * height / (rect.height * view.scale);
+      renderMap();
+    },
+    pinch(factor, from, to) { zoomMap(view.scale * factor, from, to); },
+  });
+  zoomIn.addEventListener('click', () => zoomFromCenter(1.5));
+  zoomOut.addEventListener('click', () => zoomFromCenter(1 / 1.5));
+  reset.addEventListener('click', () => {
+    Object.assign(view, { scale: 1, x: 0, y: 0 });
+    renderMap();
+    zoomIn.focus();
+  });
+  map.addEventListener('focusin', (event) => {
+    const pin = event.target.closest('.foot-pin:focus-visible');
+    if (!pin || view.scale === 1) return;
+    const ring = pin.querySelector('.foot-ring');
+    const x = ring.cx.baseVal.value;
+    const y = ring.cy.baseVal.value;
+    const halfWidth = width / view.scale / 2;
+    const halfHeight = height / view.scale / 2;
+    if (Math.abs(x - view.x - halfWidth) < halfWidth - 16 &&
+        Math.abs(y - view.y - halfHeight) < halfHeight - 16) return;
+    view.x = x - halfWidth;
+    view.y = y - halfHeight;
+    renderMap();
+  });
+  renderMap();
+  byId('foot-tools').hidden = false;
+
+  function selectPlace(place, dates = [place.dataset.place.split('-')[0]]) {
+    const visit = place.dataset.place;
+    for (const entry of places) {
+      if (entry === place) entry.setAttribute('aria-current', 'location');
+      else entry.removeAttribute('aria-current');
+    }
+    for (const pin of pins) {
+      pin.classList.toggle('foot-selected', pin.dataset.visits.split(' ').includes(visit));
+    }
+    byId('foot-date').textContent = dates.map(day => album.days[Number(day)].date).join('、');
+    byId('foot-selected-place').textContent = place.textContent;
+    prompt.hidden = true;
+    selection.hidden = false;
+  }
+
+  for (const filter of filters.querySelectorAll('[data-filter]')) {
+    filter.addEventListener('click', () => {
+      activeDay = filter.dataset.filter;
+      for (const entry of filters.querySelectorAll('[data-filter]')) {
+        entry.setAttribute('aria-pressed', String(entry === filter));
+      }
+      for (const group of groups) group.hidden = activeDay !== 'all' && group.dataset.day !== activeDay;
+      for (const pin of pins) {
+        const isVisible = activeDay === 'all' || pin.dataset.days.split(' ').includes(activeDay);
+        pin.classList.toggle('foot-muted', !isVisible);
+        pin.classList.remove('foot-selected');
+        pin.setAttribute('tabindex', isVisible ? '0' : '-1');
+        if (isVisible) pin.removeAttribute('aria-hidden');
+        else pin.setAttribute('aria-hidden', 'true');
+      }
+      for (const place of places) place.removeAttribute('aria-current');
+      selection.hidden = true;
+      prompt.hidden = false;
+    });
+  }
+
+  for (const place of places) {
+    place.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      selectPlace(place);
+    });
+  }
+  for (const pin of pins) {
+    pin.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (event.detail && mapWasDragged()) {
+        event.preventDefault();
+        return;
+      }
+      const visits = pin.dataset.visits.split(' ');
+      const visit = activeDay === 'all' ? visits[0] : visits.find((id) => id.startsWith(activeDay + '-'));
+      const place = places.find((entry) => entry.dataset.place === visit);
+      if (place) {
+        event.preventDefault();
+        selectPlace(place, activeDay === 'all' ? pin.dataset.days.split(' ') : [activeDay]);
+      }
+    });
+  }
+  filters.hidden = false;
+}
+
+function openLightbox(collection, index, opener) {
+  visibleMedia = collection;
+  currentMedia = index;
+  lightboxOpener = opener;
+  lightbox.hidden = false;
+  pageSections.forEach((item) => { item.inert = true; });
+  document.body.style.overflow = 'hidden';
+  renderLightbox();
+  byId('close-lb').focus();
+}
+
+function renderLightbox() {
+  const entry = visibleMedia[currentMedia];
+  const target = photoViewport;
+  photoView = { scale: 1, x: 0, y: 0 };
+  if (entry.type === 'video') {
+    const video = element('video');
+    video.src = entry.src;
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    if (entry.poster) video.poster = entry.poster;
+    target.replaceChildren(video);
+  } else {
+    const photo = image(entry.src, entry.label, 'eager');
+    photo.draggable = false;
+    target.replaceChildren(photo);
+  }
+  byId('lb-count').textContent = (currentMedia + 1) + ' / ' + visibleMedia.length;
+  byId('lb-caption').textContent = entry.label;
+  const download = byId('download');
+  download.href = entry.src;
+  download.download = entry.filename || new URL(entry.src, window.location.href).pathname.split('/').pop();
+  byId('previous').hidden = byId('next').hidden = visibleMedia.length < 2;
+}
+
+function moveLightbox(step) {
+  if (visibleMedia.length < 2) return;
+  currentMedia = (currentMedia + step + visibleMedia.length) % visibleMedia.length;
+  renderLightbox();
+}
+
+function closeLightbox() {
+  lightbox.hidden = true;
+  byId('lb-media').replaceChildren();
+  document.body.style.overflow = '';
+  pageSections.forEach((item) => { item.inert = false; });
+  lightboxOpener?.focus();
+}
+
+byId('close-lb').addEventListener('click', closeLightbox);
+byId('previous').addEventListener('click', () => moveLightbox(-1));
+byId('next').addEventListener('click', () => moveLightbox(1));
+lightbox.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeLightbox();
+  if (event.target.tagName !== 'VIDEO') {
+    if (event.key === 'ArrowLeft') moveLightbox(-1);
+    if (event.key === 'ArrowRight') moveLightbox(1);
+  }
+  if (event.key !== 'Tab') return;
+  const controls = lightbox.querySelectorAll('button:not([hidden]), a, video[controls]');
+  const first = controls[0];
+  const last = controls[controls.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+function positionPhoto(scale, x, y) {
+  const photo = photoViewport.querySelector('img');
+  if (!photo) return;
+  const limitX = Math.max(0, (photo.offsetWidth * scale - photoViewport.clientWidth) / 2);
+  const limitY = Math.max(0, (photo.offsetHeight * scale - photoViewport.clientHeight) / 2);
+  photoView = { scale, x: clamp(x, -limitX, limitX), y: clamp(y, -limitY, limitY) };
+  photo.style.transform = `translate(${photoView.x}px,${photoView.y}px) scale(${scale})`;
+}
+
+trackGestures(photoViewport, {
+  pan(dx, dy) {
+    if (photoView.scale > 1) positionPhoto(photoView.scale, photoView.x + dx, photoView.y + dy);
+  },
+  pinch(factor, from, to) {
+    const rect = photoViewport.getBoundingClientRect();
+    const scale = clamp(photoView.scale * factor, 1, 4);
+    const ratio = scale / photoView.scale;
+    const x = from.x - rect.left - rect.width / 2;
+    const y = from.y - rect.top - rect.height / 2;
+    positionPhoto(scale, x + (photoView.x - x) * ratio + to.x - from.x,
+      y + (photoView.y - y) * ratio + to.y - from.y);
+  },
+  swipe(step) {
+    if (photoView.scale === 1) moveLightbox(step);
+  },
+});
+
+function renderDiaryPhotos() {
+  const diary = [];
+  for (const stop of document.querySelectorAll('.journey-panel .timeline-stop')) {
+    const destination = stop.id.slice('journey-stop-'.length);
+    const day = destination.split('-')[0];
+    const entries = photos.filter(photo => photo.day === day && photo.destination === destination && photo.featured).slice(0, 3);
+    if (!entries.length) continue;
+
+    const group = element('div', 'journey-photos');
+    group.style.setProperty('--photo-count', entries.length);
+    stop.classList.add('journey-stop-with-photos');
+    for (const entry of entries) {
+      const index = diary.push(entry) - 1;
+      const thumbnail = button('journey-photo-trigger');
+      thumbnail.setAttribute('aria-label', '放大相片：' + entry.label);
+      thumbnail.setAttribute('aria-haspopup', 'dialog');
+      if (entry.fit === 'contain') thumbnail.classList.add('photo-contain');
+      if (entry.focus) thumbnail.style.setProperty('--focus', entry.focus);
+      thumbnail.append(image(entry.src, ''));
+      thumbnail.addEventListener('click', () => openLightbox(diary, index, thumbnail));
+      group.append(thumbnail);
+    }
+    stop.append(group);
+  }
+}
+
+async function setupPhotos() {
+  const embedded = byId('photo-data');
+  try {
+    const data = embedded ? JSON.parse(embedded.textContent) : await fetch('photos.json').then(response => {
+      if (!response.ok) throw new Error('Photo data HTTP ' + response.status);
+      return response.json();
+    });
+    photos = (data.photos ?? []).flatMap(entry => {
+      if (!entry || typeof entry.src !== 'string' || typeof entry.label !== 'string' || !entry.label.trim()) return [];
+      const src = entry.src.replace(/^\/assets\//, 'assets/');
+      const filename = src.split('/').pop();
+      if (!/^assets\/(?:[^/\\?#]+\/)*[^/\\?#]+\.(?:avif|jpe?g|png|webp)$/i.test(src) ||
+          src.split('/').some(part => /^(?:\.|%2e){1,2}$/i.test(part) || /%2f|%5c/i.test(part))) return [];
+      const resolvedSrc = embedded ? data.assets?.[src] : src;
+      return resolvedSrc ? [{ ...entry, src: resolvedSrc, filename, day: String(entry.day ?? '') }] : [];
+    });
+    selectFilter(activeFilter);
+    renderDiaryPhotos();
+    document.documentElement.classList.add('photos-ready');
+  } catch (error) {
+    console.error('Could not load photographs', error);
+    galleryCount.textContent = '';
+    gallery.replaceChildren(element('p', 'empty', '暫時未能載入相片。'));
+  }
+}
+
+function showShareHint(message) {
+  const status = byId('share-hint');
+  status.textContent = message;
+  status.focus();
+}
+
+function getShareUrl() {
+  if (location.protocol === 'https:') {
+    const url = new URL(configuredShareUrl || location.pathname, location.href);
+    if (url.origin === location.origin) return url.href;
+  }
+  showShareHint('相簿目前供預覽，正式上線後即可分享同一條網址。');
+  return '';
+}
+
+async function shareAlbum() {
+  const shareUrl = getShareUrl();
+  if (!shareUrl) return;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: '東京秋日漫遊', text: '一起重溫我們的東京秋日旅程 🍁', url: shareUrl });
+    } else {
+      await navigator.clipboard.writeText(shareUrl);
+      showShareHint('已複製相簿網址。');
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') showShareHint('可以從網址列複製相簿網址。');
+  }
+}
+
+document.querySelectorAll('[data-share]').forEach((item) => item.addEventListener('click', shareAlbum));
+byId('whatsapp').addEventListener('click', () => {
+  const shareUrl = getShareUrl();
+  if (!shareUrl) return;
+  const message = '東京秋日漫遊 🍁\n' + shareUrl;
+  window.open('https://wa.me/?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+});
+
+renderCollections();
+setupPhotos();
+setupFootprints();
