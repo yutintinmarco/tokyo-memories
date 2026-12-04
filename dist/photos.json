@@ -1,12 +1,99 @@
 {
   "photos": [
     {
-      "src": "/assets/photos/imperial-family.webp",
-      "label": "皇居 · 七人合照",
+      "src": "/assets/photos/iphone_20261128_093425017.webp",
+      "label": "六本木 · 東京鐵塔與冬日燈飾",
       "fit": "contain",
-      "day": "3",
-      "destination": "3-0",
-      "featured": true
+      "day": "0",
+      "featured": true,
+      "destination": "0-2"
+    },
+    {
+      "src": "/assets/photos/iphone_20261128_102327526.webp",
+      "label": "六本木 · 炸豬排晚餐",
+      "fit": "contain",
+      "day": "0",
+      "featured": true,
+      "destination": "0-3"
+    },
+    {
+      "src": "/assets/photos/iphone_20261128_110922142.webp",
+      "label": "Tokyo Midtown · 聖誕樹下合照",
+      "fit": "contain",
+      "day": "0",
+      "featured": true,
+      "destination": "0-4"
+    },
+    {
+      "src": "/assets/photos/iphone_20261128_004252000.webp",
+      "label": "香港機場 · 出發前合照",
+      "fit": "contain",
+      "day": "0",
+      "featured": false
+    },
+    {
+      "src": "/assets/photos/iphone_20261129_001641642.webp",
+      "label": "銀杏大道 · 金黃色的早晨",
+      "fit": "contain",
+      "day": "1",
+      "featured": false,
+      "destination": "1-0"
+    },
+    {
+      "src": "/assets/photos/iphone_20261129_002000262.webp",
+      "label": "上野 · 銀杏路上三人合照",
+      "fit": "contain",
+      "day": "1",
+      "featured": true,
+      "destination": "1-0"
+    },
+    {
+      "src": "/assets/photos/iphone_20261129_002124682.webp",
+      "label": "上野 · 銀杏下的自拍合照",
+      "fit": "contain",
+      "day": "1",
+      "featured": true,
+      "destination": "1-0"
+    },
+    {
+      "src": "/assets/photos/leica-l1001701.webp",
+      "label": "秋日公園 · 金黃銀杏",
+      "fit": "contain",
+      "day": "1",
+      "featured": false,
+      "destination": "1-0"
+    },
+    {
+      "src": "/assets/photos/iphone_20261129_021535635.webp",
+      "label": "新宿御苑 · 紅葉樹下",
+      "fit": "contain",
+      "day": "1",
+      "featured": false,
+      "destination": "1-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261129_032734719.webp",
+      "label": "新宿御苑 · 秋日雙人合照",
+      "fit": "contain",
+      "day": "1",
+      "featured": true,
+      "destination": "1-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261129_033114120.webp",
+      "label": "新宿御苑 · 一家人的秋日自拍",
+      "fit": "contain",
+      "day": "1",
+      "featured": true,
+      "destination": "1-1"
+    },
+    {
+      "src": "/assets/photos/leica-l1001715.webp",
+      "label": "新宿御苑 · 紅葉滿枝",
+      "fit": "contain",
+      "day": "1",
+      "featured": true,
+      "destination": "1-1"
     },
     {
       "src": "/assets/photos/otaguro-evening.webp",
@@ -14,6 +101,77 @@
       "day": "1",
       "destination": "1-5",
       "featured": true
+    },
+    {
+      "src": "/assets/photos/iphone_20261129_085059876.webp",
+      "label": "大田黑公園 · 銀杏落葉間",
+      "fit": "contain",
+      "day": "1",
+      "featured": false,
+      "destination": "1-5"
+    },
+    {
+      "src": "/assets/photos/iphone_20261129_105809116.webp",
+      "label": "大田黑公園 · 夜楓留影",
+      "fit": "contain",
+      "day": "1",
+      "featured": false,
+      "destination": "1-5"
+    },
+    {
+      "src": "/assets/photos/leica-l1001771.webp",
+      "label": "大田黑公園 · 楓葉下的笑容",
+      "fit": "contain",
+      "day": "1",
+      "featured": false,
+      "destination": "1-5"
+    },
+    {
+      "src": "/assets/photos/leica-l1001775.webp",
+      "label": "大田黑公園 · 夜楓留影",
+      "fit": "contain",
+      "day": "1",
+      "featured": false,
+      "destination": "1-5"
+    },
+    {
+      "src": "/assets/photos/leica-l1001783.webp",
+      "label": "大田黑公園 · 秋夜人像",
+      "fit": "contain",
+      "day": "1",
+      "featured": false,
+      "destination": "1-5"
+    },
+    {
+      "src": "/assets/photos/leica-l1001835.webp",
+      "label": "大田黑公園 · 池畔留影",
+      "fit": "contain",
+      "day": "1",
+      "featured": false,
+      "destination": "1-5"
+    },
+    {
+      "src": "/assets/photos/leica-l1001839.webp",
+      "label": "大田黑公園 · 兩人賞楓",
+      "fit": "contain",
+      "day": "1",
+      "featured": true,
+      "destination": "1-5"
+    },
+    {
+      "src": "/assets/photos/leica-l1001845.webp",
+      "label": "大田黑公園 · 秋夜合照",
+      "fit": "contain",
+      "day": "1",
+      "featured": true,
+      "destination": "1-5"
+    },
+    {
+      "src": "/assets/photos/iphone_20261129_061512770.webp",
+      "label": "旅途餐桌 · 一起吃壽司",
+      "fit": "contain",
+      "day": "1",
+      "featured": false
     },
     {
       "src": "/assets/photos/university-ginkgo.webp",
@@ -32,12 +190,353 @@
       "featured": true
     },
     {
+      "src": "/assets/photos/iphone_20261130_003854932.webp",
+      "label": "東京大學 · 拍下秋日回憶",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-0"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_005045922.webp",
+      "label": "東京大學 · 銀杏下的自拍合照",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-0"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_010527736.webp",
+      "label": "東京大學 · 金色樹影下",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-0"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_010617160.webp",
+      "label": "東京大學 · 銀杏下的兩人",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-0"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_011703045.webp",
+      "label": "東京大學 · 大銀杏樹旁合照",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-0"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_014254821.webp",
+      "label": "東京大學 · 銀杏大道合照",
+      "fit": "contain",
+      "day": "2",
+      "featured": true,
+      "destination": "2-0"
+    },
+    {
+      "src": "/assets/photos/leica-l1001882.webp",
+      "label": "東京大學 · 銀杏下的校園",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-0"
+    },
+    {
+      "src": "/assets/photos/leica-l1001884.webp",
+      "label": "東京大學 · 與銀杏同框",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-0"
+    },
+    {
+      "src": "/assets/photos/leica-l1001888.webp",
+      "label": "東京大學 · 抬頭賞銀杏",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-0"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_025227020.webp",
+      "label": "小石川後樂園 · 入園門票",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_025504755.webp",
+      "label": "小石川後樂園 · 入口留影",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_030501541.webp",
+      "label": "小石川後樂園 · 紅葉與人像",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_032018568.webp",
+      "label": "小石川後樂園 · 紅葉叢中",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_033624227.webp",
+      "label": "小石川後樂園 · 池畔四人合照",
+      "fit": "contain",
+      "day": "2",
+      "featured": true,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_035530933.webp",
+      "label": "小石川後樂園 · 秋日合照",
+      "fit": "contain",
+      "day": "2",
+      "featured": true,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_041455452.webp",
+      "label": "小石川後樂園 · 楓樹下的兩人",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_041534821.webp",
+      "label": "小石川後樂園 · 楓樹下四人合照",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_042036085.webp",
+      "label": "小石川後樂園 · 楓樹下三人合照",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_042149038.webp",
+      "label": "小石川後樂園 · 紅楓映照",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/leica-l1001952.webp",
+      "label": "小石川後樂園 · 秋日庭園",
+      "fit": "contain",
+      "day": "2",
+      "featured": true,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/leica-l1001955.webp",
+      "label": "小石川後樂園 · 池畔賞楓",
+      "fit": "contain",
+      "day": "2",
+      "featured": false,
+      "destination": "2-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_015643074.webp",
+      "label": "東京街頭 · 秋日散步",
+      "fit": "contain",
+      "day": "2",
+      "featured": false
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_072643690.webp",
+      "label": "東京散步 · 噴泉前合照",
+      "fit": "contain",
+      "day": "2",
+      "featured": false
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_074408222.webp",
+      "label": "秋日公園 · 銀杏樹下兩人",
+      "fit": "contain",
+      "day": "2",
+      "featured": false
+    },
+    {
+      "src": "/assets/photos/iphone_20261130_074523412.webp",
+      "label": "秋日公園 · 銀杏樹下三人",
+      "fit": "contain",
+      "day": "2",
+      "featured": false
+    },
+    {
+      "src": "/assets/photos/google-store-family-illustration-1.webp",
+      "label": "原宿 Google Store · 家庭卡通插畫 1",
+      "fit": "contain",
+      "day": "2",
+      "featured": false
+    },
+    {
+      "src": "/assets/photos/google-store-family-illustration-2.webp",
+      "label": "原宿 Google Store · 家庭卡通插畫 2",
+      "fit": "contain",
+      "day": "2",
+      "featured": false
+    },
+    {
+      "src": "/assets/photos/google-store-family-illustration-3.webp",
+      "label": "原宿 Google Store · 家庭卡通插畫 3",
+      "fit": "contain",
+      "day": "2",
+      "featured": false
+    },
+    {
+      "src": "/assets/photos/imperial-family.webp",
+      "label": "皇居 · 七人合照",
+      "fit": "contain",
+      "day": "3",
+      "destination": "3-0",
+      "featured": true
+    },
+    {
+      "src": "/assets/photos/iphone_20261201_001126963.webp",
+      "label": "皇居一帶 · 晴空與紅葉",
+      "fit": "contain",
+      "day": "3",
+      "featured": false,
+      "destination": "3-0"
+    },
+    {
+      "src": "/assets/photos/iphone_20261201_004213143.webp",
+      "label": "皇居 · 紅楓前自拍合照",
+      "fit": "contain",
+      "day": "3",
+      "featured": false,
+      "destination": "3-0"
+    },
+    {
+      "src": "/assets/photos/leica-l1001998.webp",
+      "label": "皇居一帶 · 秋日紅葉",
+      "fit": "contain",
+      "day": "3",
+      "featured": false,
+      "destination": "3-0"
+    },
+    {
+      "src": "/assets/photos/iphone_20261201_012046222.webp",
+      "label": "皇居一帶 · 秋色中七人合照",
+      "fit": "contain",
+      "day": "3",
+      "featured": false
+    },
+    {
+      "src": "/assets/photos/iphone_20261201_015227580.webp",
+      "label": "銀杏大道 · 三人留影",
+      "fit": "contain",
+      "day": "3",
+      "featured": false
+    },
+    {
+      "src": "/assets/photos/leica-l1002015.webp",
+      "label": "東京秋色 · 紅楓特寫",
+      "fit": "contain",
+      "day": "3",
+      "featured": false
+    },
+    {
       "src": "/assets/photos/rikugien-stroll.webp",
       "label": "六義園 · 秋色裏的兩人",
       "focus": "center 62%",
       "day": "4",
       "destination": "4-1",
       "featured": true
+    },
+    {
+      "src": "/assets/photos/iphone_20261202_012215482.webp",
+      "label": "六義園 · 秋日入園門票",
+      "fit": "contain",
+      "day": "4",
+      "featured": false,
+      "destination": "4-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261202_021402368.webp",
+      "label": "六義園 · 園中雙人合照",
+      "fit": "contain",
+      "day": "4",
+      "featured": false,
+      "destination": "4-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261202_022245092.webp",
+      "label": "六義園 · 紅楓樹下",
+      "fit": "contain",
+      "day": "4",
+      "featured": false,
+      "destination": "4-1"
+    },
+    {
+      "src": "/assets/photos/leica-l1002055.webp",
+      "label": "六義園 · 紅葉枝影",
+      "fit": "contain",
+      "day": "4",
+      "featured": false,
+      "destination": "4-1"
+    },
+    {
+      "src": "/assets/photos/leica-l1002075.webp",
+      "label": "六義園 · 小橋與秋色",
+      "fit": "contain",
+      "day": "4",
+      "featured": true,
+      "destination": "4-1"
+    },
+    {
+      "src": "/assets/photos/leica-l1002082.webp",
+      "label": "六義園 · 紅葉與銀杏",
+      "fit": "contain",
+      "day": "4",
+      "featured": false,
+      "destination": "4-1"
+    },
+    {
+      "src": "/assets/photos/iphone_20261202_033415831.webp",
+      "label": "淺草雷門 · 七人合照",
+      "fit": "contain",
+      "day": "4",
+      "featured": true,
+      "destination": "4-2"
+    },
+    {
+      "src": "/assets/photos/iphone_20261202_033435889.webp",
+      "label": "淺草雷門 · 到此一遊",
+      "fit": "contain",
+      "day": "4",
+      "featured": false,
+      "destination": "4-2"
+    },
+    {
+      "src": "/assets/photos/iphone_20261202_073208437.webp",
+      "label": "東京街頭 · 郵筒旁留影",
+      "fit": "contain",
+      "day": "4",
+      "featured": false
     }
   ]
 }
