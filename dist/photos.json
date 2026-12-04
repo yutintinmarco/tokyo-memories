@@ -442,10 +442,11 @@
       "fit": "contain"
     },
     {
-      "label": "皇居一帶 · 秋色中七人合照",
+      "label": "北之丸公園 · 秋色中七人合照",
       "src": "/assets/photos/iphone_20261201_012046222.webp",
       "day": "3",
-      "featured": false,
+      "destination": "3-1",
+      "featured": true,
       "fit": "contain"
     },
     {
