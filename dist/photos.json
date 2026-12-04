@@ -390,7 +390,7 @@
       "src": "/assets/photos/google-store-family-illustration-1.webp",
       "day": "2",
       "destination": "2-2",
-      "featured": false,
+      "featured": true,
       "fit": "contain"
     },
     {
@@ -398,7 +398,7 @@
       "src": "/assets/photos/google-store-family-illustration-2.webp",
       "day": "2",
       "destination": "2-2",
-      "featured": false,
+      "featured": true,
       "fit": "contain"
     },
     {
@@ -406,7 +406,7 @@
       "src": "/assets/photos/google-store-family-illustration-3.webp",
       "day": "2",
       "destination": "2-2",
-      "featured": false,
+      "featured": true,
       "fit": "contain"
     },
     {
