@@ -301,8 +301,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   #gallery .filters {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
   #gallery .chip {padding-inline:2px;font-size:clamp(.75rem,3.2vw,.875rem)}
   #gallery .count {grid-column:1/-1;padding-inline:1px}
-  .journey-panel .journey-stop-with-photos {grid-template-columns:minmax(0,1fr) minmax(90px,40%);gap:8px}
-  .journey-photos {gap:4px}
+  .journey-panel .journey-stop-with-photos {grid-template-columns:minmax(0,1fr);gap:10px}
+  .journey-photos {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .journey-photo-trigger {max-width:none}
+  .journey-photo-trigger img {object-fit:contain;object-position:center}
+  .journey-photo-trigger:only-child,
+  .journey-photo-trigger:first-child:nth-last-child(3) {grid-column:1/-1}
+  .journey-photo-trigger:only-child img,
+  .journey-photo-trigger:first-child:nth-last-child(3) img {aspect-ratio:auto;max-height:440px}
   .journey-panel .timeline-copy p {overflow-wrap:anywhere}
   .foot-filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
   .foot-filters .chip {padding-inline:3px}
