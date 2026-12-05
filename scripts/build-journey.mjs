@@ -10,7 +10,6 @@ const controls = days.map((day, i) => `<input class="journey-radio" type="radio"
 const labels = days.map((day, i) => `<label for="journey-day-${i}">${escape(day.date)}</label>`).join('\n');
 const panels = days.map((day, i) => `<article class="journey-panel" id="journey-panel-${i}">
   <h3>${escape(day.title)}</h3>
-  <p class="journey-intro">${escape(day.text)}</p>
   <ol class="timeline">${day.stops.map((stop, stopIndex) => {
     const text = stop.text ? `<p>${escape(stop.text)}</p>` : '';
     return `<li class="timeline-stop" id="journey-stop-${i}-${stopIndex}" tabindex="-1"><div class="timeline-copy"><h4>${escape(stop.title)}</h4>${text}</div></li>`;
