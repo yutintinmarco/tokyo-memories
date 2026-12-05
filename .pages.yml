@@ -49,6 +49,7 @@ content:
             type: select
             options:
               values:
+                - {"value":"0-6","label":"11月28日 · 香港機場出發"}
                 - {"value":"0-0","label":"11月28日 · 抵達成田機場"}
                 - {"value":"0-1","label":"11月28日 · 上野 APA 酒店放行李"}
                 - {"value":"0-2","label":"11月28日 · 六本木之丘 · 櫸樹坂"}

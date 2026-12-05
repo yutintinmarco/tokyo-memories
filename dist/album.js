@@ -18,6 +18,7 @@ const album = {
         { title: '六本木晚餐' },
         { title: 'Tokyo Midtown 聖誕燈飾', map: ['Tokyo Midtown', '東京ミッドタウン 六本木'] },
         { title: '返回上野' },
+        { title: '香港機場出發', opening: true },
       ],
     },
     {
@@ -86,3 +87,10 @@ const album = {
     { src: 'assets/rikugien-postcard.webp', label: '六義園', english: 'Rikugien Gardens' },
   ],
 };
+
+
+// Keep stored destination indices stable when adding an opening activity.
+function journeyStopsInOrder(day) {
+  return day.stops.map((stop, index) => ({ stop, index }))
+    .sort((a, b) => Number(Boolean(b.stop.opening)) - Number(Boolean(a.stop.opening)));
+}

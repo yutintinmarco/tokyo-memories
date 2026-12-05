@@ -19,7 +19,7 @@
   <title>東京秋日漫遊 · Once Upon an Autumn in Tokyo</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="album.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js" data-photos-src="photos.json"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳到內容</a>
@@ -37,24 +37,17 @@
   </header>
   <main class="shell" id="main">
     <section class="hero" aria-labelledby="album-title">
+      <img class="hero-photo" id="cover-image" src="assets/photos/imperial-family.webp" alt="七位家人在東京皇居秋色下的合照" width="1450" height="1088" fetchpriority="high">
       <div class="hero-copy">
-        <div class="kicker">A family travel journal</div>
+        <p class="hero-team" id="trip-team">孝感動天東京團</p>
         <h1 id="album-title">東京秋日漫遊</h1>
-        <p class="en" lang="en">Once Upon an Autumn in Tokyo</p>
-        <p class="date">2026 年 11 月 28 日至 12 月 2 日</p>
-        <p class="intro">七個人，一座城市，一段值得慢慢重溫的秋日旅程。把沿途的風景、笑聲與相聚的時光，收藏在這裏。</p>
-        <a class="btn primary" href="#gallery">翻開我們的相簿</a>
-      </div>
-      <div class="cover">
-        <img id="cover-image" src="assets/photos/imperial-family.webp" alt="七位家人在東京皇居秋色下的合照" fetchpriority="high">
-        <span class="cover-stamp">東京 · 秋</span>
-        <span class="cover-label" id="cover-label">皇居 · 七人合照</span>
+        <p class="hero-date" id="trip-date">2026 年 11 月 28 日至 12 月 2 日</p>
+        <div class="hero-actions">
+          <a class="btn" href="#journey">旅行日記</a>
+          <a class="btn primary" href="#gallery" id="open-gallery">揭開相簿</a>
+        </div>
       </div>
     </section>
-    <div class="hero-foot">
-      <div class="stats"><div><b>7</b><span>位家人</span></div><div><b>5</b><span>共同旅遊日</span></div></div>
-      <p class="quote">旅行有終點，回憶沒有。</p>
-    </div>
     <section class="section" id="journey">
       <div class="heading"><div><div class="kicker" lang="en">Our Journey</div><h2>旅行日記</h2></div></div>
       <div class="journey-picker" role="group" aria-label="選擇日記日期">
@@ -70,7 +63,8 @@
 <label for="journey-day-4">12月2日</label></div>
         <div class="journey-panels"><article class="journey-panel" id="journey-panel-0">
   <h3>六本木櫸樹坂 · Tokyo Midtown</h3>
-  <ol class="timeline"><li class="timeline-stop" id="journey-stop-0-0" tabindex="-1"><div class="timeline-copy"><h4>抵達成田機場</h4><p>七人乘國泰抵達東京。</p></div></li>
+  <ol class="timeline"><li class="timeline-stop" id="journey-stop-0-6" tabindex="-1"><div class="timeline-copy"><h4>香港機場出發</h4></div></li>
+<li class="timeline-stop" id="journey-stop-0-0" tabindex="-1"><div class="timeline-copy"><h4>抵達成田機場</h4><p>七人乘國泰抵達東京。</p></div></li>
 <li class="timeline-stop" id="journey-stop-0-1" tabindex="-1"><div class="timeline-copy"><h4>上野 APA 酒店放行李</h4></div></li>
 <li class="timeline-stop" id="journey-stop-0-2" tabindex="-1"><div class="timeline-copy"><h4>六本木之丘 · 櫸樹坂</h4><p>聖誕市集、櫸樹坂燈飾與東京鐵塔。</p></div></li>
 <li class="timeline-stop" id="journey-stop-0-3" tabindex="-1"><div class="timeline-copy"><h4>六本木晚餐</h4></div></li>
@@ -121,9 +115,30 @@
       </div>
     </section>
     <section class="section" id="gallery">
-      <div class="heading"><div><div class="kicker" lang="en">Captured Moments</div><h2 id="gallery-title" tabindex="-1">時光相簿</h2></div></div>
-      <div class="filters" id="filters" role="group" aria-label="篩選相簿"></div>
-      <div class="gallery" id="photos"></div>
+      <div class="heading album-heading">
+        <h2 id="gallery-title" tabindex="-1">時光相簿</h2>
+        <div id="album-modes" class="book-modes" role="group" aria-label="相簿瀏覽方式" hidden>
+          <button class="btn" type="button" id="book-mode" aria-pressed="true" aria-controls="photobook">揭頁相簿</button>
+          <button class="btn" type="button" id="grid-mode" aria-pressed="false" aria-controls="album-grid">全部相片</button>
+        </div>
+      </div>
+      <div id="photobook" aria-labelledby="gallery-title">
+        <p id="book-message" role="status">正在載入相簿…</p>
+        <div class="book-controls" id="book-controls" hidden>
+          <div class="book-chapters" id="book-chapters" role="group" aria-label="跳到旅程日期"></div>
+          <div class="book-pagination">
+            <button class="btn" type="button" id="book-prev" aria-controls="book-stage">‹　上一頁</button>
+            <span id="book-count" role="status" aria-atomic="true"></span>
+            <button class="btn" type="button" id="book-next" aria-controls="book-stage">下一頁　›</button>
+          </div>
+        </div>
+        <div class="book-stage" id="book-stage" tabindex="-1"></div>
+        <button class="btn book-continue" type="button" id="book-continue" hidden>下一頁　›</button>
+      </div>
+      <div id="album-grid" hidden>
+        <div class="filters" id="filters" role="group" aria-label="篩選相簿"></div>
+        <div class="gallery" id="photos"></div>
+      </div>
       <noscript>請啟用 JavaScript 瀏覽及放大相片。</noscript>
     </section>
     <section class="section" id="postcards">
