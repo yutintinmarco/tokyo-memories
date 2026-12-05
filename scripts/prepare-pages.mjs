@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
@@ -29,6 +29,31 @@ function localImage(value) {
   return file;
 }
 
+// Read the canvas dimensions from the WebP or PNG header. Keep them out
+// of the CMS source so replacing a photo always uses the new file dimensions.
+function photoRatio(file) {
+  if (!existsSync(file) || !/\.(webp|png)$/i.test(file)) return;
+  const header = Buffer.alloc(30);
+  const fd = openSync(file, 'r');
+  const bytes = (() => {
+    try { return readSync(fd, header); }
+    finally { closeSync(fd); }
+  })();
+  if (bytes < 30) return;
+  if (header.toString('ascii', 12, 16) === 'IHDR') {
+    return header.readUInt32BE(16) / header.readUInt32BE(20);
+  }
+  if (header.toString('ascii', 8, 12) !== 'WEBP') return;
+  switch (header.toString('ascii', 12, 16)) {
+    case 'VP8X': return (1 + header.readUIntLE(24, 3)) / (1 + header.readUIntLE(27, 3));
+    case 'VP8 ': return (header.readUInt16LE(26) & 0x3fff) / (header.readUInt16LE(28) & 0x3fff);
+    case 'VP8L': {
+      const bits = header.readUInt32LE(21);
+      return (1 + (bits & 0x3fff)) / (1 + ((bits >>> 14) & 0x3fff));
+    }
+  }
+}
+
 for (const [index, photo] of photos.entries()) {
   if (typeof photo.label !== 'string' || !photo.label.trim()) {
     throw new Error('Add a caption for photo ' + (index + 1));
@@ -45,6 +70,8 @@ for (const [index, photo] of photos.entries()) {
   if (listedPhotos.has(image)) throw new Error('This image already has a gallery entry: ' + image);
   listedPhotos.add(image);
   assets.add(image);
+  const ratio = photoRatio(join(source, image));
+  if (Number.isFinite(ratio) && ratio > 0) photo.ratio = Number(ratio.toFixed(5));
 }
 
 let publicHtml = html;
@@ -60,9 +87,11 @@ if (publishedUrl) {
       start + escapeAttribute(new URL(image.replaceAll('&amp;', '&') || 'assets/share-cover.jpg', site).href) + '"');
 }
 
+const publicPhotos = JSON.stringify({ photos });
+
 // Give each changed file its own URL while retaining the original image URLs.
 for (const name of ['styles.css', 'album.js', 'app.js', 'photos.json']) {
-  const version = createHash('sha256').update(read(name)).digest('hex').slice(0, 12);
+  const version = createHash('sha256').update(name === 'photos.json' ? publicPhotos : read(name)).digest('hex').slice(0, 12);
   publicHtml = publicHtml.replace('="' + name + '"', '="' + name + '?v=' + version + '"');
 }
 
@@ -77,6 +106,7 @@ for (const name of deployFiles) {
   const destination = join(target, name);
   mkdirSync(dirname(destination), { recursive: true });
   if (name === 'index.html') writeFileSync(destination, publicHtml);
+  else if (name === 'photos.json') writeFileSync(destination, publicPhotos);
   else copyFileSync(join(source, name), destination);
 }
 console.log('Prepared ' + deployFiles.length + ' files and ' + photos.length + ' gallery entries.');

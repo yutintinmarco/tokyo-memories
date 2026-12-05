@@ -489,7 +489,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .book-photo { margin: 0; min-width: 0; text-align: center; }
 .book-photo-trigger {
   display: block;
-  width: fit-content;
+  --photo-height: min(72svh, 740px);
+  width: min(100%, calc(var(--photo-height) * var(--photo-ratio)));
+  aspect-ratio: var(--photo-ratio);
   max-width: 100%;
   padding: 0;
   margin: auto;
@@ -498,23 +500,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 .book-photo img {
   display: block;
-  max-width: 100%;
-  max-height: min(54svh, 590px);
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   box-shadow: 0 2px 7px #51321824;
 }
 .book-photo figcaption { color: #664e3d; font-size: .9rem; line-height: 1.4; margin-top: 7px; }
-.book-photos:not(.has-one) img { max-height: min(44svh, 440px); }
+.book-photos:not(.has-one) .book-photo-trigger { --photo-height: min(57svh, 540px); }
 .book-photos.has-two:has(.is-portrait + .is-portrait),
-.book-photos.has-three:has(.is-portrait + .is-portrait),
-.book-photos.has-three:not(:has(.is-portrait)) {
+.book-photos.has-three:has(.is-portrait + .is-portrait) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .book-photos.has-three:has(.is-portrait + .is-portrait) .book-photo:not(.is-portrait),
-.book-photos.has-three:has(.is-portrait + .is-portrait + .is-portrait) .book-photo:first-child,
-.book-photos.has-three:not(:has(.is-portrait)) .book-photo:first-child { grid-column: 1 / -1; }
+.book-photos.has-three:has(.is-portrait + .is-portrait + .is-portrait) .book-photo:last-child {
+  grid-column: 1 / -1;
+}
 .book-cover {
   position: relative;
   display: grid;
@@ -603,7 +603,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .book-turn-mesh { inset: 0; transform-style: preserve-3d; }
 .book-turn-strip {
   top: 0;
-  height: 100%;
+  left: 0;
+  transform-origin: left top;
   transform-style: preserve-3d;
 }
 .book-turn-face {
@@ -612,6 +613,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   backface-visibility: hidden;
   background: #f8efdb;
 }
+.book-turn-strip[data-face="front"] .is-back,
+.book-turn-strip[data-face="back"] .book-turn-face:not(.is-back) { visibility: hidden; }
 .book-turn-face.is-back { transform: rotateY(180deg); }
 .book-turn-face::after {
   content: "";
@@ -625,8 +628,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 @media (min-width: 900px) and (orientation: landscape) {
   .book-open.is-spread .book-page { min-height: clamp(380px, 62svh, 670px); }
-  .book-open.is-spread .book-photos:not(.has-one) img,
-  .book-turn.is-spread .book-photos:not(.has-one) img { max-height: min(29svh, 285px); }
+
 }
 @media (max-width: 800px), (orientation: portrait) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
@@ -645,7 +647,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   html:has(#photobook:focus-within) { scroll-behavior: auto; }
 }
 @media (max-width: 600px) {
-  .book-photos.has-three:not(:has(.is-portrait)) { grid-template-columns: minmax(0, 1fr); }
   .book-page { padding-inline: 10px; }
-  .book-photos.has-one .is-portrait img { max-height: min(70svh, 700px); }
 }
