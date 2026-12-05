@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,6 +58,12 @@ if (publishedUrl) {
   publicHtml = html.replace(/(property="og:url" content=")[^"]*"/, (_, start) => start + escapeAttribute(site.href) + '"')
     .replace(/(property="og:image" content=")([^"]*)"/, (_, start, image) =>
       start + escapeAttribute(new URL(image.replaceAll('&amp;', '&') || 'assets/share-cover.jpg', site).href) + '"');
+}
+
+// Give each changed file its own URL while retaining the original image URLs.
+for (const name of ['styles.css', 'album.js', 'app.js', 'photos.json']) {
+  const version = createHash('sha256').update(read(name)).digest('hex').slice(0, 12);
+  publicHtml = publicHtml.replace('="' + name + '"', '="' + name + '?v=' + version + '"');
 }
 
 const deployFiles = [...files, ...assets];

@@ -1,5 +1,6 @@
 'use strict';
 
+const photoDataUrl = document.currentScript?.dataset.photosSrc || 'photos.json';
 const byId = (id) => document.getElementById(id);
 const lightbox = byId('lightbox');
 const gallery = byId('photos');
@@ -146,7 +147,6 @@ function renderCollections() {
   const coverImage = byId('cover-image');
   if (coverImage.getAttribute('src') !== cover.src) coverImage.src = cover.src;
   coverImage.alt = cover.alt;
-  byId('cover-label').textContent = cover.label;
 
   postcards.forEach((entry, index) => {
     const card = element('article', 'postcard');
@@ -421,10 +421,295 @@ function renderDiaryPhotos() {
   }
 }
 
+function paginatePhotobook(collection, days, coverSrc) {
+  const pages = [];
+  const chapters = [];
+
+  for (const [dayIndex, day] of days.entries()) {
+    const entries = collection.filter(photo => String(photo.day) === String(dayIndex));
+    if (entries.length) chapters.push({ dayIndex, date: day.date, page: pages.length + 1 });
+    let group = [];
+
+    function addPage(photosOnPage) {
+      const [, stopIndex] = (photosOnPage[0].destination ?? '').split('-');
+      pages.push({
+        dayIndex,
+        date: day.date,
+        destination: day.stops[stopIndex]?.title,
+        photos: photosOnPage,
+      });
+    }
+
+    function flushGroup() {
+      for (let offset = 0; offset < group.length;) {
+        const remaining = group.length - offset;
+        const size = remaining === 4 ? 2 : Math.min(3, remaining);
+        addPage(group.slice(offset, offset + size));
+        offset += size;
+      }
+      group = [];
+    }
+
+    for (const photo of entries) {
+      const fullPage = photo.src === coverSrc || photo.primary === true || /合照|全家福/.test(photo.label);
+      if (fullPage || (group.length && group[0].destination !== photo.destination)) flushGroup();
+      if (fullPage) addPage([photo]);
+      else group.push(photo);
+    }
+    flushGroup();
+  }
+  return { pages, chapters };
+}
+
+function setupPhotobook(collection) {
+  const panel = byId('photobook');
+  const stage = byId('book-stage');
+  const controls = byId('book-controls');
+  const previous = byId('book-prev');
+  const next = byId('book-next');
+  const continueButton = byId('book-continue');
+  const message = byId('book-message');
+  const modes = byId('album-modes');
+  const wide = matchMedia('(min-width: 900px) and (orientation: landscape)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  // The same source works in the hosted site and in an offline preview.
+  const cover = byId('cover-image');
+  const { pages, chapters } = paginatePhotobook(
+    collection, album.days, collection.find(photo => photo.filename === album.cover.src.split('/').pop())?.src,
+  );
+  const total = pages.length;
+  const orderedPhotos = pages.flatMap(page => page.photos);
+  const bookIndices = new Map(orderedPhotos.map((photo, index) => [photo, index]));
+  const preloaded = new Set();
+  let current = 0;
+  let selectedPage = 0;
+  let turning;
+  let bookVisible = false;
+
+  function makeCover() {
+    const surface = element('div', 'book-cover');
+    surface.append(
+      element('p', 'book-cover-team', byId('trip-team').textContent),
+      element('h3', '', byId('album-title').textContent),
+      image(cover.src, cover.alt, 'lazy'),
+      element('p', '', byId('trip-date').textContent),
+    );
+    if (total) {
+      const open = button('btn', '翻開相簿');
+      open.addEventListener('click', () => {
+        turnTo(1);
+        stage.focus({ preventScroll: true });
+      });
+      surface.append(open);
+    }
+    return surface;
+  }
+
+  function makePage(number) {
+    const page = pages[number - 1];
+    const sheet = element('article', 'book-page');
+    sheet.dataset.page = number;
+    sheet.setAttribute('aria-label', '第 ' + number + ' 頁，' + page.date);
+    const header = element('div', 'book-page-head');
+    header.append(
+      element('p', '', page.date),
+      element('h3', '', page.destination || '東京相片'),
+    );
+    const photoLayout = element('div', 'book-photos ' + ['has-one', 'has-two', 'has-three'][page.photos.length - 1]);
+    for (const photo of page.photos) {
+      const figure = element('figure', 'book-photo');
+      const trigger = button('book-photo-trigger');
+      const photoImage = image(photo.src, '', 'eager');
+      photoImage.draggable = false;
+      photoImage.addEventListener('load', () => {
+        figure.classList.toggle('is-portrait', photoImage.naturalHeight > photoImage.naturalWidth);
+      }, { once: true });
+      trigger.setAttribute('aria-label', '放大相片：' + photo.label);
+      trigger.setAttribute('aria-haspopup', 'dialog');
+      trigger.addEventListener('click', () => openLightbox(orderedPhotos, bookIndices.get(photo), trigger));
+      trigger.append(photoImage);
+      figure.append(trigger, element('figcaption', '', photo.label));
+      photoLayout.append(figure);
+    }
+    sheet.append(header, photoLayout, element('p', 'book-page-number', String(number)));
+    return sheet;
+  }
+
+  function firstPage(number) {
+    return wide.matches && number > 0 ? number - (number + 1) % 2 : number;
+  }
+
+  function lastPage(number) {
+    return Math.min(total, number + Number(wide.matches && number > 0));
+  }
+
+  function preloadNeighbors() {
+    if (!bookVisible || panel.hidden || navigator.connection?.saveData) return;
+    const nextPage = lastPage(current) + 1;
+    const before = firstPage(current - 1);
+    const neighbors = [before, lastPage(before), nextPage, lastPage(nextPage)];
+    for (const number of new Set(neighbors)) {
+      for (const photo of pages[number - 1]?.photos ?? []) {
+        if (preloaded.has(photo.src)) continue;
+        preloaded.add(photo.src);
+        const preload = new Image();
+        preload.fetchPriority = 'low';
+        preload.src = photo.src;
+      }
+    }
+  }
+
+  const chapterButtons = chapters.map(chapter => {
+    const chip = button('btn', chapter.date);
+    chip.setAttribute('aria-controls', 'book-stage');
+    chip.addEventListener('click', () => turnTo(chapter.page));
+    byId('book-chapters').append(chip);
+    return chip;
+  });
+
+  function render(direction = 0) {
+    turning?.remove();
+    turning = null;
+    const activeElement = document.activeElement;
+    const hadPageFocus = stage.contains(activeElement);
+    const sheet = direction && !reducedMotion.matches &&
+      (stage.querySelector(direction > 0 ? '.book-page:last-child' : '.book-page:first-child') ||
+       stage.querySelector('.book-cover'));
+    const bounds = sheet && { left: sheet.offsetLeft, width: sheet.offsetWidth, height: sheet.offsetHeight };
+
+    if (current === 0) {
+      stage.replaceChildren(makeCover());
+    } else {
+      const spread = element('div', 'book-open' + (wide.matches ? ' is-spread' : ''));
+      for (let number = current; number <= lastPage(current); number++) spread.append(makePage(number));
+      if (wide.matches && spread.children.length === 1) {
+        const blank = element('div', 'book-page');
+        blank.setAttribute('aria-hidden', 'true');
+        spread.append(blank);
+      }
+      stage.replaceChildren(spread);
+    }
+
+    if (bounds && bounds.height) {
+      turning = sheet.cloneNode(true);
+      turning.classList.add('book-leaf');
+      turning.classList.toggle('backward', direction < 0);
+      turning.setAttribute('aria-hidden', 'true');
+      turning.inert = true;
+      turning.style.left = bounds.left + 'px';
+      turning.style.width = bounds.width + 'px';
+      turning.style.setProperty('--leaf-height', bounds.height + 'px');
+      turning.addEventListener('animationend', event => {
+        if (event.target === event.currentTarget) event.currentTarget.remove();
+      });
+      stage.append(turning);
+    }
+
+    const end = lastPage(current);
+    byId('book-count').textContent = current ? (end > current ? current + ' 至 ' + end : current) + ' / ' + total : '封面 · ' + total + ' 頁';
+    previous.disabled = current === 0;
+    next.disabled = end >= total;
+    continueButton.hidden = current === 0 || next.disabled;
+    chapterButtons.forEach((chip, index) => {
+      chip.setAttribute('aria-current', String(pages[selectedPage - 1]?.dayIndex === chapters[index].dayIndex));
+    });
+    if (hadPageFocus || (activeElement === previous && previous.disabled) ||
+        (activeElement === next && next.disabled) || (activeElement === continueButton && continueButton.hidden)) {
+      stage.focus({ preventScroll: true });
+    }
+    preloadNeighbors();
+  }
+
+  function turnTo(number) {
+    selectedPage = clamp(number, 0, total);
+    const destination = firstPage(selectedPage);
+    const direction = Math.sign(destination - current);
+    current = destination;
+    render(direction);
+  }
+
+  function step(direction) {
+    const destination = direction > 0 ? lastPage(current) + 1 : current - 1;
+    if (destination >= 0 && destination <= total) turnTo(destination);
+  }
+
+  previous.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  continueButton.addEventListener('click', () => {
+    step(1);
+    controls.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+  byId('gallery').addEventListener('keydown', event => {
+    if (panel.hidden || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+  let gesture;
+  let ignoreTap = false;
+  stage.addEventListener('pointerdown', event => {
+    ignoreTap = false;
+    gesture = event.pointerType === 'touch' && event.isPrimary ? event : null;
+  });
+  stage.addEventListener('pointercancel', () => { gesture = null; });
+  stage.addEventListener('pointerup', event => {
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    const dx = event.clientX - gesture.clientX;
+    const dy = event.clientY - gesture.clientY;
+    gesture = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      ignoreTap = true;
+      step(dx < 0 ? 1 : -1);
+    }
+  });
+  stage.addEventListener('click', event => {
+    if (ignoreTap && event.detail > 0) {
+      event.preventDefault();
+      event.stopPropagation();
+      ignoreTap = false;
+    }
+  }, true);
+  wide.addEventListener('change', () => {
+    current = firstPage(selectedPage);
+    render();
+  });
+
+  const bookMode = byId('book-mode');
+  const gridMode = byId('grid-mode');
+  function setMode(showBook) {
+    panel.hidden = !showBook;
+    byId('album-grid').hidden = showBook;
+    bookMode.setAttribute('aria-pressed', String(showBook));
+    gridMode.setAttribute('aria-pressed', String(!showBook));
+    if (showBook) preloadNeighbors();
+    else selectFilter(activeFilter);
+  }
+  bookMode.addEventListener('click', () => setMode(true));
+  gridMode.addEventListener('click', () => setMode(false));
+  byId('open-gallery').addEventListener('click', () => {
+    setMode(true);
+    byId('gallery-title').focus({ preventScroll: true });
+  });
+
+  if (total) {
+    message.hidden = true;
+    controls.hidden = false;
+  } else {
+    message.textContent = '暫未收錄相片。';
+  }
+  modes.hidden = false;
+  render();
+  const observer = new IntersectionObserver(([entry]) => {
+    bookVisible = entry.isIntersecting;
+    if (bookVisible) preloadNeighbors();
+  }, { rootMargin: '180px' });
+  observer.observe(stage);
+}
+
 async function setupPhotos() {
   const embedded = byId('photo-data');
   try {
-    const data = embedded ? JSON.parse(embedded.textContent) : await fetch('photos.json').then(response => {
+    const data = embedded ? JSON.parse(embedded.textContent) : await fetch(photoDataUrl).then(response => {
       if (!response.ok) throw new Error('Photo data HTTP ' + response.status);
       return response.json();
     });
@@ -437,13 +722,12 @@ async function setupPhotos() {
       const resolvedSrc = embedded ? data.assets?.[src] : src;
       return resolvedSrc ? [{ ...entry, src: resolvedSrc, filename, day: String(entry.day ?? '') }] : [];
     });
-    selectFilter(activeFilter);
     renderDiaryPhotos();
+    setupPhotobook(photos);
     document.documentElement.classList.add('photos-ready');
   } catch (error) {
     console.error('Could not load photographs', error);
-    galleryCount.textContent = '';
-    gallery.replaceChildren(element('p', 'empty', '暫時未能載入相片。'));
+    byId('book-message').textContent = '暫時未能載入相片。';
   }
 }
 
