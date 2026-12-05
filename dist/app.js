@@ -423,25 +423,34 @@ function renderDiaryPhotos() {
 
 // Adjacent strips share an edge. Bending them by progressively different
 // angles shows both faces of the sheet without rasterizing the photographs.
-function bendBookPage(stage, incoming, direction, corner, onFinish) {
-  const outgoing = stage.firstElementChild;
-  const spread = outgoing.classList.contains('is-spread') && incoming.classList.contains('is-spread');
-  const oldSheets = outgoing.querySelectorAll(':scope > .book-page');
-  const newSheets = incoming.querySelectorAll(':scope > .book-page');
-  const sheet = oldSheets[spread && direction > 0 ? 1 : 0] || outgoing;
-  const stationary = spread ? oldSheets[direction > 0 ? 0 : 1] : null;
-  const reverse = spread ? newSheets[direction > 0 ? 0 : 1] : null;
-  const { offsetLeft: left, offsetWidth: width, offsetHeight: height } = sheet;
-  const layer = element('div', 'book-turn' + (spread ? ' is-spread' : ''));
+function bendBookPage(stage, target, direction, corner, onFinish) {
+  const current = stage.firstElementChild;
+  // Build the same forward scene in both directions. Backward starts at its
+  // last frame and rewinds the earlier leaf over the later view.
+  const earlier = (direction > 0 ? current : target).cloneNode(true);
+  const later = (direction > 0 ? target : current).cloneNode(true);
+  const spread = earlier.classList.contains('is-spread') && later.classList.contains('is-spread');
+  const layer = element('div', 'book-turn');
   const underlay = element('div', 'book-turn-underlay');
+  const measure = element('div', 'book-turn-source');
   const shadow = element('div', 'book-turn-shadow');
   const mesh = element('div', 'book-turn-mesh');
-  const spine = direction > 0 ? left : left + width;
   layer.inert = true;
   layer.setAttribute('aria-hidden', 'true');
-  underlay.append(incoming);
+  measure.append(earlier);
+  underlay.append(later, measure);
   layer.append(underlay, shadow, mesh);
-  if (stationary) {
+  stage.append(layer);
+
+  const earlierSheets = earlier.querySelectorAll(':scope > .book-page');
+  const laterSheets = later.querySelectorAll(':scope > .book-page');
+  const sheet = earlierSheets[spread ? 1 : 0] || earlier;
+  const reverse = spread ? laterSheets[0] : null;
+  const spine = sheet.offsetLeft;
+  const width = sheet.offsetWidth;
+  const height = sheet.offsetHeight;
+  if (spread) {
+    const stationary = earlierSheets[0];
     const backing = stationary.cloneNode(true);
     backing.classList.add('book-turn-static');
     backing.style.left = stationary.offsetLeft + 'px';
@@ -449,33 +458,22 @@ function bendBookPage(stage, incoming, direction, corner, onFinish) {
     backing.style.height = stationary.offsetHeight + 'px';
     underlay.append(backing);
   }
-  stage.append(layer);
-  const incomingHeight = incoming.offsetHeight;
-  const outgoingHeight = outgoing.offsetHeight;
-  const turnHeight = Math.max(incomingHeight, outgoingHeight);
-  layer.style.height = turnHeight + 'px';
-  const heightAnimation = stage.animate(
-    [{ minHeight: outgoingHeight + 'px' }, { minHeight: turnHeight + 'px' }],
-    { duration: 160, easing: 'ease-out', fill: 'forwards' },
-  );
 
   const count = 15;
   const size = width / count;
   const strips = [];
   const reverseWidth = reverse?.offsetWidth || width;
-  const reverseHeight = reverse?.offsetHeight || height;
+
   function face(source, isBack, index) {
     const mask = element('div', 'book-turn-face' + (isBack ? ' is-back' : ''));
-    const faceHeight = isBack ? reverseHeight : height;
-    mask.style.height = faceHeight + 'px';
+    mask.style.height = height + 'px';
     if (source) {
       const copy = source.cloneNode(true);
       const faceWidth = isBack ? reverseWidth : width;
-      const fromLeft = (direction > 0) !== isBack;
-      const slice = fromLeft ? index : count - index - 1;
+      const slice = isBack ? count - index - 1 : index;
       copy.classList.add('book-turn-content');
       copy.style.width = faceWidth + 'px';
-      copy.style.height = faceHeight + 'px';
+      copy.style.height = height + 'px';
       copy.style.left = -slice * faceWidth / count + 'px';
       mask.append(copy);
     }
@@ -484,7 +482,8 @@ function bendBookPage(stage, incoming, direction, corner, onFinish) {
   for (let index = 0; index < count; index++) {
     const strip = element('div', 'book-turn-strip');
     strip.style.width = size + .45 + 'px';
-    strip.style.height = Math.max(height, reverseHeight) + 'px';
+    strip.style.height = height + 'px';
+    strip.style.top = sheet.offsetTop + 'px';
     strip.append(face(sheet, false, index), face(reverse, true, index));
     mesh.append(strip);
     strips.push(strip);
@@ -494,34 +493,28 @@ function bendBookPage(stage, incoming, direction, corner, onFinish) {
   let frame;
   function draw(value) {
     progress = value;
-    const curve = Math.sin(Math.PI * progress);
+    const phase = direction > 0 ? value : 1 - value;
+    const curve = Math.sin(Math.PI * phase);
     let x = spine;
     let y = 0;
     let z = 0;
     for (const [index, strip] of strips.entries()) {
       const part = (index + .5) / count;
-      const angle = Math.PI * progress + curve * (part - .35) * 1.9;
-      const lift = corner * curve * part * 0.13;
+      const angle = Math.PI * phase + curve * (part - .35) * 1.9;
+      const lift = corner * curve * part * 0.065;
       const run = Math.cos(angle) * Math.sqrt(1 - lift * lift);
-      const depth = direction * Math.sin(angle) * Math.sqrt(1 - lift * lift);
-      const rise = direction * lift;
-      // Use the same edge coordinates for each neighboring strip, including
-      // the slight diagonal lift from the corner held by the reader.
-      const backward = direction < 0;
-      const position = [
-        x - (backward ? size * run : 0),
-        y - (backward ? size * rise : 0),
-        z - (backward ? size * depth : 0),
-      ];
-      const matrix = [run, rise, depth, 0, 0, 1, 0, 0, -depth, 0, run, 0, ...position, 1];
+      const depth = Math.sin(angle) * Math.sqrt(1 - lift * lift);
+      const rise = -lift;
+      // Each strip starts where its neighbor ends, independent of direction.
+      const matrix = [run, rise, depth, 0, 0, 1, 0, 0, -depth, 0, run, 0, x, y, z, 1];
       strip.style.transform = 'matrix3d(' + matrix.join(',') + ')';
       // A face is only visible while its own side faces the reader.
       strip.dataset.face = run >= 0 ? 'front' : 'back';
       strip.style.setProperty('--front-shade', (curve * (.04 + .32 * (1 - Math.abs(Math.cos(angle))))).toFixed(3));
       strip.style.setProperty('--back-shade', (curve * (.07 + .24 * part)).toFixed(3));
-      x += direction * size * run;
-      y += direction * size * rise;
-      z += direction * size * depth;
+      x += size * run;
+      y += size * rise;
+      z += size * depth;
     }
     shadow.style.left = Math.min(spine, x) + 'px';
     shadow.style.width = Math.max(24, Math.abs(x - spine)) + 'px';
@@ -530,7 +523,6 @@ function bendBookPage(stage, incoming, direction, corner, onFinish) {
 
   function remove() {
     cancelAnimationFrame(frame);
-    heightAnimation.cancel();
     layer.remove();
   }
   draw(0);
@@ -550,11 +542,6 @@ function bendBookPage(stage, incoming, direction, corner, onFinish) {
         else {
           remove();
           onFinish(commit);
-          const endHeight = commit ? incomingHeight : outgoingHeight;
-          if (turnHeight !== endHeight) {
-            stage.animate([{ minHeight: turnHeight + 'px' }, { minHeight: endHeight + 'px' }],
-              { duration: 160, easing: 'ease-out' });
-          }
         }
       }
       frame = requestAnimationFrame(tick);
@@ -563,16 +550,29 @@ function bendBookPage(stage, incoming, direction, corner, onFinish) {
 }
 
 function paginatePhotobook(collection, days, coverSrc, layout) {
-  function fits(photos) {
-    if (photos.length === 1) return true;
-    if (photos.some(photo => !photo.ratio)) return false;
-    const [first, second] = photos;
-    const pair = first.ratio < 1 && second.ratio < 1 && layout.width >= 320;
-    const half = (layout.width - 14) / 2;
-    const pairHeight = Math.max(half / first.ratio, half / second.ratio);
-    const top = pair ? pairHeight : layout.width / first.ratio + layout.width / second.ratio;
-    const extra = photos[2] ? layout.width / photos[2].ratio + 42 : 0;
-    return top + extra + (pair ? 46 : 88) <= layout.height;
+  function pairLayout([first, second]) {
+    if (!first.ratio || !second.ratio) return null;
+    const portraitPair = first.ratio < 1 && second.ratio < 1;
+    const landscapePair = first.ratio >= 1 && second.ratio >= 1;
+    const modes = portraitPair ? ['columns'] : landscapePair ? ['rows'] : ['rows', 'columns'];
+    let best = null;
+    for (const mode of modes) {
+      const columns = mode === 'columns';
+      const width = columns ? (layout.width - 12) / 2 : layout.width;
+      const height = (columns ? layout.height : (layout.height - 12) / 2) - 36;
+      const images = [first, second].map(({ ratio }) => {
+        const w = Math.min(width, height * ratio);
+        return { width: w, height: w / ratio };
+      });
+      const minWidth = Math.min(145, layout.width * .40);
+      const minHeight = Math.min(116, layout.height * .37);
+      if (images.some(image => image.width < minWidth || image.height < minHeight)) continue;
+      const areas = images.map(image => image.width * image.height);
+      if (Math.min(...areas) / Math.max(...areas) < .48) continue;
+      const score = Math.min(...areas);
+      if (!best || score > best.score) best = { mode, score };
+    }
+    return best?.mode;
   }
   const pages = [];
   const chapters = [];
@@ -590,16 +590,15 @@ function paginatePhotobook(collection, days, coverSrc, layout) {
 
     let group = [];
     let destination;
-    function addPage(photosOnPage) {
-      pages.push({ dayIndex, date: day.date, destination, photos: photosOnPage });
+    function addPage(photosOnPage, mode = 'single') {
+      pages.push({ dayIndex, date: day.date, destination, photos: photosOnPage, mode });
     }
 
     function flushGroup() {
       for (let offset = 0; offset < group.length;) {
-        const remaining = group.length - offset;
-        let size = layout.spread && remaining !== 4 ? Math.min(3, remaining) : Math.min(2, remaining);
-        while (size > 1 && !fits(group.slice(offset, offset + size))) size--;
-        addPage(group.slice(offset, offset + size));
+        const mode = offset + 1 < group.length ? pairLayout(group.slice(offset, offset + 2)) : null;
+        const size = mode ? 2 : 1;
+        addPage(group.slice(offset, offset + size), mode || 'single');
         offset += size;
       }
       group = [];
@@ -636,11 +635,16 @@ function setupPhotobook(collection) {
   const cover = byId('cover-image');
   const coverSrc = collection.find(photo => photo.filename === album.cover.src.split('/').pop())?.src;
   function pageLayout() {
-    const width = stage.clientWidth || Math.min(document.documentElement.clientWidth * .92, 1120);
+    const size = stage.getBoundingClientRect();
+    const width = size.width || Math.min(document.documentElement.clientWidth * .92, 1120);
+    const paperHeight = size.height || 300;
+    const inset = wide.matches ? 20 : 12;
     return {
       spread: wide.matches,
-      width: width / (wide.matches ? 2 : 1) - (width <= 600 ? 22 : 62),
-      height: innerHeight * (wide.matches ? 1.24 : .86),
+      paperHeight,
+      paperWidth: width,
+      width: (width - 2) / (wide.matches ? 2 : 1) - inset * 2,
+      height: paperHeight - 2 - inset * 2 - 74,
     };
   }
   let layout = pageLayout();
@@ -683,15 +687,12 @@ function setupPhotobook(collection) {
       element('p', '', page.date),
       element('h3', '', page.destination),
     );
-    const photoLayout = element('div', 'book-photos ' + ['has-one', 'has-two', 'has-three'][page.photos.length - 1]);
+    const photoLayout = element('div', 'book-photos book-layout-' + page.mode);
     for (const photo of page.photos) {
       const figure = element('figure', 'book-photo');
       const trigger = button('book-photo-trigger');
       const photoImage = image(photo.src, '', 'eager');
       photoImage.draggable = false;
-      const ratio = photo.ratio || 1.33;
-      figure.classList.toggle('is-portrait', ratio < 1);
-      trigger.style.setProperty('--photo-ratio', ratio);
       trigger.setAttribute('aria-label', '放大相片：' + photo.label);
       trigger.setAttribute('aria-haspopup', 'dialog');
       trigger.addEventListener('click', () => openLightbox(orderedPhotos, bookIndices.get(photo), trigger));
@@ -878,12 +879,13 @@ function setupPhotobook(collection) {
     gesture = null;
   }
   let resizeFrame;
-  window.addEventListener('resize', () => {
+  function resizeBook() {
     cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(() => {
+      if (panel.hidden) return;
       const measured = pageLayout();
-      if (Math.abs(layout.width - measured.width) < 24 && Math.abs(layout.height - measured.height) < 90 &&
-          layout.spread === measured.spread) return;
+      if (Math.abs(layout.paperWidth - measured.paperWidth) < 1 &&
+          Math.abs(layout.paperHeight - measured.paperHeight) < 1 && layout.spread === measured.spread) return;
       const anchor = pages[selectedPage - 1]?.photos[0];
       cancelTurn();
       layout = measured;
@@ -892,7 +894,9 @@ function setupPhotobook(collection) {
       current = firstPage(selectedPage);
       render();
     });
-  });
+  }
+  window.addEventListener('resize', resizeBook);
+  wide.addEventListener('change', resizeBook);
   reducedMotion.addEventListener('change', cancelTurn);
 
   const bookMode = byId('book-mode');
@@ -903,7 +907,10 @@ function setupPhotobook(collection) {
     byId('album-grid').hidden = showBook;
     bookMode.setAttribute('aria-pressed', String(showBook));
     gridMode.setAttribute('aria-pressed', String(!showBook));
-    if (showBook) preloadNeighbors();
+    if (showBook) {
+      resizeBook();
+      preloadNeighbors();
+    }
     else selectFilter(activeFilter);
   }
   bookMode.addEventListener('click', () => setMode(true));

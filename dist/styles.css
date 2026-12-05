@@ -425,7 +425,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .book-pagination .btn:disabled { color: #786f65; background: transparent; cursor: default; border-color: var(--line); }
 #book-count { min-width: 7ch; font-variant-numeric: tabular-nums; color: #644c3b; font-size: .95rem; }
 .book-stage {
+  --book-paper-height: clamp(286px, calc(100svh - 152px), 750px);
   position: relative;
+  height: var(--book-paper-height);
   max-width: 1120px;
   margin-inline: auto;
   perspective: 1800px;
@@ -435,6 +437,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .book-stage:focus-visible { outline: 2px solid var(--red); outline-offset: 5px; }
 .book-open {
   display: grid;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
   isolation: isolate;
   border: 1px solid #d7c7ae;
   border-radius: 3px 8px 8px 3px;
@@ -456,11 +460,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 .book-page {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 12px;
+  grid-template-rows: 46px minmax(0, 1fr) 16px;
+  gap: 6px;
   min-width: 0;
-  min-height: 340px;
-  padding: clamp(13px, 2.1vw, 30px);
+  min-height: 0;
+  padding: 12px;
   background: radial-gradient(ellipse at 35% 24%, #fffaf0, #f5eddd 89%);
   border-radius: inherit;
 }
@@ -480,21 +484,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .book-page-number { color: #735d49; text-align: right; font: .94rem Georgia, serif; }
 .book-photos {
   display: grid;
-  align-content: center;
-  justify-content: center;
   grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(12px, 1.6vw, 22px);
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  gap: 12px;
 }
-.book-photo { margin: 0; min-width: 0; text-align: center; }
+.book-layout-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.book-layout-rows { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.book-photo {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(24px, auto);
+  gap: 5px;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  text-align: center;
+}
 .book-photo-trigger {
   display: block;
-  --photo-height: min(72svh, 740px);
-  width: min(100%, calc(var(--photo-height) * var(--photo-ratio)));
-  aspect-ratio: var(--photo-ratio);
-  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   padding: 0;
-  margin: auto;
   background: transparent;
   border: 0;
 }
@@ -503,24 +515,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   width: 100%;
   height: 100%;
   object-fit: contain;
-  box-shadow: 0 2px 7px #51321824;
 }
-.book-photo figcaption { color: #664e3d; font-size: .9rem; line-height: 1.4; margin-top: 7px; }
-.book-photos:not(.has-one) .book-photo-trigger { --photo-height: min(57svh, 540px); }
-.book-photos.has-two:has(.is-portrait + .is-portrait),
-.book-photos.has-three:has(.is-portrait + .is-portrait) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.book-photos.has-three:has(.is-portrait + .is-portrait) .book-photo:not(.is-portrait),
-.book-photos.has-three:has(.is-portrait + .is-portrait + .is-portrait) .book-photo:last-child {
-  grid-column: 1 / -1;
-}
+.book-photo figcaption { color: #664e3d; font-size: .85rem; line-height: 1.3; overflow-wrap: anywhere; align-self: center; }
 .book-cover {
   position: relative;
   display: grid;
   justify-items: center;
   gap: 12px;
   width: min(100%, 650px);
+  height: 100%;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
   margin-inline: auto;
   padding: clamp(28px, 4.2vw, 52px) clamp(22px, 5vw, 64px);
   text-align: center;
@@ -539,7 +544,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   display: block;
   width: auto;
   max-width: 100%;
-  max-height: 42svh;
+  max-height: min(42svh, max(70px, calc(var(--book-paper-height) - 196px)));
   height: auto;
   object-fit: contain;
   outline: 1px solid #d3ad68;
@@ -573,7 +578,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .book-turn {
   position: absolute;
   z-index: 3;
-  inset: 0 0 auto;
+  inset: 0;
   pointer-events: none;
   perspective: 1550px;
   overflow: clip;
@@ -584,6 +589,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   inset: 0;
   background: var(--paper);
 }
+.book-turn-source { position: absolute; inset: 0; visibility: hidden; }
+.book-turn-underlay .book-corner { visibility: hidden; }
 .book-turn-static,
 .book-turn-shadow,
 .book-turn-mesh,
@@ -627,7 +634,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .book-turn-content img { pointer-events: none; }
 
 @media (min-width: 900px) and (orientation: landscape) {
-  .book-open.is-spread .book-page { min-height: clamp(380px, 62svh, 670px); }
+  .book-page { padding: 20px; }
 
 }
 @media (max-width: 800px), (orientation: portrait) {
@@ -642,10 +649,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .book-chapters { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .book-chapters .btn { padding-inline: 1px; font-size: clamp(.75rem, 3.25vw, .9rem); }
 }
+@media (max-height: 540px) {
+  .book-cover { padding-block: 16px; gap: 7px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .book-turn, .book-corner { display: none; }
   html:has(#photobook:focus-within) { scroll-behavior: auto; }
-}
-@media (max-width: 600px) {
-  .book-page { padding-inline: 10px; }
 }
