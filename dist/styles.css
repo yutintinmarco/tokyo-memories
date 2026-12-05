@@ -336,3 +336,54 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .foot-inset-note {font-size:20px}
   .foot-area {font-size:24px;stroke-width:6px}
 }
+
+/* Photo-first travel diary: tablet and wide-screen layouts. */
+@media (min-width:601px) {
+  .journey-panel .journey-stop-with-photos {
+    grid-template-columns:minmax(0,1fr) minmax(0,62%);
+    gap:clamp(16px,2vw,28px);
+    align-items:start;
+    padding-block:20px;
+  }
+  .journey-panel .journey-photos {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .journey-panel .journey-photo-trigger {
+    min-width:0;
+    max-width:none;
+    background:transparent;
+  }
+  .journey-panel .journey-photo-trigger img {
+    object-fit:contain;
+    object-position:center;
+  }
+  .journey-panel .journey-photo-trigger:only-child,
+  .journey-panel .journey-photo-trigger:first-child:nth-last-child(3) {
+    grid-column:1/-1;
+  }
+  .journey-panel .journey-photo-trigger:only-child img,
+  .journey-panel .journey-photo-trigger:first-child:nth-last-child(3) img {
+    aspect-ratio:auto;
+    max-height:520px;
+  }
+}
+@media (min-width:601px) and (max-width:800px),
+       (min-width:801px) and (max-width:1100px) and (orientation:portrait) {
+  .journey-panel .timeline {position:relative}
+  .journey-panel .timeline::before {
+    content:"";position:absolute;top:28px;bottom:14px;left:7px;width:1px;
+    background:var(--gold);pointer-events:none;
+  }
+  .journey-panel .timeline-stop {padding-block:18px;border-left-color:transparent}
+  .journey-panel .timeline-stop::before {top:24px}
+  .journey-panel .journey-stop-with-photos {
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+  }
+  .journey-panel .journey-photo-trigger:only-child img,
+  .journey-panel .journey-photo-trigger:first-child:nth-last-child(3) img {
+    max-height:640px;
+  }
+  .journey-panel .timeline-copy p {overflow-wrap:anywhere}
+}
