@@ -309,7 +309,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .journey-panel .timeline-stop::before {top:24px}
   .journey-panel .journey-stop-with-photos {grid-template-columns:minmax(0,1fr);gap:10px}
   .journey-photos {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .journey-photo-trigger {max-width:none}
+  .journey-photo-trigger {max-width:none;background:transparent}
   .journey-photo-trigger img {object-fit:contain;object-position:center}
   .journey-photo-trigger:only-child,
   .journey-photo-trigger:first-child:nth-last-child(3) {grid-column:1/-1}

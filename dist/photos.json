@@ -85,7 +85,8 @@
       "day": "1",
       "destination": "1-1",
       "featured": true,
-      "fit": "contain"
+      "fit": "contain",
+      "primary": true
     },
     {
       "label": "新宿御苑 · 紅葉滿枝",
@@ -164,7 +165,8 @@
       "day": "1",
       "destination": "1-5",
       "featured": true,
-      "fit": "contain"
+      "fit": "contain",
+      "primary": true
     },
     {
       "label": "旅途餐桌 · 一起吃壽司",
@@ -235,7 +237,8 @@
       "day": "2",
       "destination": "2-0",
       "featured": true,
-      "fit": "contain"
+      "fit": "contain",
+      "primary": true
     },
     {
       "label": "東京大學 · 銀杏下的校園",
@@ -299,7 +302,8 @@
       "day": "2",
       "destination": "2-1",
       "featured": true,
-      "fit": "contain"
+      "fit": "contain",
+      "primary": true
     },
     {
       "label": "小石川後樂園 · 秋日合照",
@@ -389,7 +393,7 @@
       "label": "原宿 Google Store · 家庭卡通插畫 1",
       "src": "/assets/photos/google-store-family-illustration-1.webp",
       "day": "2",
-      "destination": "2-2",
+      "destination": "2-3",
       "featured": true,
       "fit": "contain"
     },
@@ -397,7 +401,7 @@
       "label": "原宿 Google Store · 家庭卡通插畫 2",
       "src": "/assets/photos/google-store-family-illustration-2.webp",
       "day": "2",
-      "destination": "2-2",
+      "destination": "2-3",
       "featured": true,
       "fit": "contain"
     },
@@ -405,7 +409,7 @@
       "label": "原宿 Google Store · 家庭卡通插畫 3",
       "src": "/assets/photos/google-store-family-illustration-3.webp",
       "day": "2",
-      "destination": "2-2",
+      "destination": "2-3",
       "featured": true,
       "fit": "contain"
     },

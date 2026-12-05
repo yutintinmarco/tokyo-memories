@@ -397,13 +397,16 @@ function renderDiaryPhotos() {
   for (const stop of document.querySelectorAll('.journey-panel .timeline-stop')) {
     const destination = stop.id.slice('journey-stop-'.length);
     const day = destination.split('-')[0];
-    const entries = photos.filter(photo => photo.day === day && photo.destination === destination && photo.featured).slice(0, 3);
+    const entries = photos.filter(photo => photo.day === day && photo.destination === destination && photo.featured);
     if (!entries.length) continue;
 
+    const primaryIndex = entries.findIndex(photo => photo.primary === true);
+    if (primaryIndex > 0) entries.unshift(...entries.splice(primaryIndex, 1));
+    const highlights = entries.slice(0, 3);
     const group = element('div', 'journey-photos');
-    group.style.setProperty('--photo-count', entries.length);
+    group.style.setProperty('--photo-count', highlights.length);
     stop.classList.add('journey-stop-with-photos');
-    for (const entry of entries) {
+    for (const entry of highlights) {
       const index = diary.push(entry) - 1;
       const thumbnail = button('journey-photo-trigger');
       thumbnail.setAttribute('aria-label', '放大相片：' + entry.label);

@@ -1,10 +1,12 @@
 media:
-  input: dist/assets/photos
-  output: /assets/photos
-  extensions: [webp, jpg, jpeg, png, avif]
+  - name: travel_photos
+    label: 旅行相片庫
+    input: dist/assets/photos
+    output: /assets/photos
+    extensions: [webp, jpg, jpeg, png, avif]
 content:
   - name: gallery
-    label: 時光相簿
+    label: 旅行相片管理
     type: file
     path: dist/photos.json
     format: json
@@ -12,36 +14,38 @@ content:
     fields:
       - name: photos
         label: 相片
+        description: 可拖動項目調整相簿及同一景點代表相片的順序。批量上載請先到「旅行相片庫」。
         type: object
         list:
           collapsible:
             collapsed: true
             summary: "{label}"
         fields:
+          - name: src
+            label: 相片預覽及選擇
+            type: image
+            required: true
+            options:
+              media: travel_photos
+              extensions: [webp, jpg, jpeg, png, avif]
           - name: label
             label: 相片說明
             type: string
             required: true
-          - name: src
-            label: 上載或選擇相片
-            type: image
-            required: true
-            options:
-              extensions: [webp, jpg, jpeg, png, avif]
           - name: day
             label: 旅程日期
             type: select
             required: true
             options:
               values:
-                - {"value":"0","label":"11月28日"}
-                - {"value":"1","label":"11月29日"}
-                - {"value":"2","label":"11月30日"}
-                - {"value":"3","label":"12月1日"}
-                - {"value":"4","label":"12月2日"}
+                - {"value":"0","label":"Day 1 · 11月28日"}
+                - {"value":"1","label":"Day 2 · 11月29日"}
+                - {"value":"2","label":"Day 3 · 11月30日"}
+                - {"value":"3","label":"Day 4 · 12月1日"}
+                - {"value":"4","label":"Day 5 · 12月2日"}
           - name: destination
             label: 到訪地點
-            description: 如要在旅行日記顯示相片，請選同一日的地點並開啟代表相片。
+            description: 可留空。加入旅行日記時，請選擇與旅程日期相同的景點。
             type: select
             options:
               values:
@@ -62,9 +66,10 @@ content:
                 - {"value":"2-0","label":"11月30日 · 東京大學本鄉校園"}
                 - {"value":"2-1","label":"11月30日 · 小石川後樂園"}
                 - {"value":"2-2","label":"11月30日 · 澀谷"}
-                - {"value":"2-3","label":"11月30日 · 秋葉原自由活動"}
-                - {"value":"2-4","label":"11月30日 · 肉屋橫丁 秋葉原店"}
-                - {"value":"2-5","label":"11月30日 · 返回上野酒店"}
+                - {"value":"2-3","label":"11月30日 · 原宿 Google Store"}
+                - {"value":"2-4","label":"11月30日 · 秋葉原自由活動"}
+                - {"value":"2-5","label":"11月30日 · 肉屋橫丁 秋葉原店"}
+                - {"value":"2-6","label":"11月30日 · 返回上野酒店"}
                 - {"value":"3-0","label":"12月1日 · 皇居乾通秋季特別公開"}
                 - {"value":"3-1","label":"12月1日 · 北之丸公園"}
                 - {"value":"3-2","label":"12月1日 · 銀座自由購物"}
@@ -80,10 +85,17 @@ content:
                 - {"value":"4-6","label":"12月2日 · 京成上野站 · 成田機場"}
                 - {"value":"4-7","label":"12月2日 · CX501 成田飛香港"}
           - name: featured
-            label: 旅行日記代表相片
+            label: 顯示於旅行日記
+            description: 選好同日景點後開啟。每站最多顯示三張。
+            type: boolean
+            default: false
+          - name: primary
+            label: 設為該景點主相
+            description: 須同時開啟「顯示於旅行日記」。同站只需選一張，家庭合照優先。多張設為主相時，以清單次序第一張為準。
             type: boolean
             default: false
           - name: fit
+            hidden: true
             label: 預覽裁切
             type: select
             options:
@@ -91,6 +103,6 @@ content:
                 - { value: cover, label: 填滿相框 }
                 - { value: contain, label: 顯示完整相片 }
           - name: focus
+            hidden: true
             label: 裁切焦點
-            description: 可留空，或輸入 CSS 相片裁切位置，例如 center 62%。
             type: string
