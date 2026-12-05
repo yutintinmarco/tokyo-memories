@@ -301,6 +301,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   #gallery .filters {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
   #gallery .chip {padding-inline:2px;font-size:clamp(.75rem,3.2vw,.875rem)}
   #gallery .count {grid-column:1/-1;padding-inline:1px}
+  .journey-panel .timeline {position:relative}
+  .journey-panel .timeline::before {
+    content:"";position:absolute;top:28px;bottom:14px;left:7px;width:1px;
+    background:var(--gold);pointer-events:none;
+  }
+  .journey-panel .timeline-stop {padding-block:15px;border-left-color:transparent}
+  .journey-panel .timeline-stop::before {top:24px}
   .journey-panel .journey-stop-with-photos {grid-template-columns:minmax(0,1fr);gap:10px}
   .journey-photos {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .journey-photo-trigger {max-width:none}
