@@ -421,9 +421,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   text-align: center;
 }
 .book-pagination .btn, .book-continue { background: var(--white); font-size: 1rem; min-height: 48px; }
-.book-pagination .btn { white-space: nowrap; }
+.book-pagination .btn { white-space: nowrap; padding-inline: clamp(7px, 2vw, 17px); }
 .book-pagination .btn:disabled { color: #786f65; background: transparent; cursor: default; border-color: var(--line); }
-#book-count { min-width: 7ch; font-variant-numeric: tabular-nums; color: #644c3b; font-size: .95rem; }
+#book-count { width: 6rem; white-space: nowrap; font-variant-numeric: tabular-nums; color: #644c3b; font-size: .95rem; }
 .book-stage {
   --book-paper-height: clamp(286px, calc(100svh - 152px), 750px);
   position: relative;
