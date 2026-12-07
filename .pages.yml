@@ -4,106 +4,116 @@ media:
     input: dist/assets/photos
     output: /assets/photos
     extensions: [webp, jpg, jpeg, png, avif]
+settings:
+  content:
+    merge: true
 content:
   - name: gallery
     label: 旅行相片管理
-    type: file
-    path: dist/photos.json
+    type: collection
+    path: dist/photo-records
     format: json
-    operations: false
+    filename: "{year}{month}{day}-{hour}{minute}{second}-{primary}.json"
+    view:
+      primary: label
+      fields: [src, label, day, destination, featured, primary, order]
+      sort: [order, day, destination, label, featured, primary]
+      search: [label, day, destination, src]
+      default:
+        sort: order
+        order: asc
     fields:
-      - name: photos
-        label: 相片
-        description: 可拖動項目調整相簿及同一景點代表相片的順序。批量上載請先到「旅行相片庫」。
-        type: object
-        list:
-          collapsible:
-            collapsed: true
-            summary: "{label}"
-        fields:
-          - name: src
-            label: 相片預覽及選擇
-            type: image
-            required: true
-            options:
-              media: travel_photos
-              extensions: [webp, jpg, jpeg, png, avif]
-          - name: label
-            label: 相片說明
-            type: string
-            required: true
-          - name: day
-            label: 旅程日期
-            type: select
-            required: true
-            options:
-              values:
-                - {"value":"0","label":"Day 1 · 11月28日"}
-                - {"value":"1","label":"Day 2 · 11月29日"}
-                - {"value":"2","label":"Day 3 · 11月30日"}
-                - {"value":"3","label":"Day 4 · 12月1日"}
-                - {"value":"4","label":"Day 5 · 12月2日"}
-          - name: destination
-            label: 到訪地點
-            description: 可留空。加入旅行日記時，請選擇與旅程日期相同的景點。
-            type: select
-            options:
-              values:
-                - {"value":"0-6","label":"11月28日 · 香港機場出發"}
-                - {"value":"0-0","label":"11月28日 · 抵達成田機場"}
-                - {"value":"0-1","label":"11月28日 · 上野 APA 酒店放行李"}
-                - {"value":"0-2","label":"11月28日 · 六本木之丘 · 櫸樹坂"}
-                - {"value":"0-3","label":"11月28日 · 六本木晚餐"}
-                - {"value":"0-4","label":"11月28日 · Tokyo Midtown 聖誕燈飾"}
-                - {"value":"0-5","label":"11月28日 · 返回上野"}
-                - {"value":"1-0","label":"11月29日 · 上野恩賜公園"}
-                - {"value":"1-1","label":"11月29日 · 新宿御苑"}
-                - {"value":"1-2","label":"11月29日 · 午餐"}
-                - {"value":"1-3","label":"11月29日 · 新宿自由購物 · 歌舞伎町"}
-                - {"value":"1-4","label":"11月29日 · 明治神宮外苑銀杏並木"}
-                - {"value":"1-5","label":"11月29日 · 大田黑公園夜楓"}
-                - {"value":"1-6","label":"11月29日 · 晚餐"}
-                - {"value":"1-7","label":"11月29日 · 返回上野酒店"}
-                - {"value":"2-0","label":"11月30日 · 東京大學本鄉校園"}
-                - {"value":"2-1","label":"11月30日 · 小石川後樂園"}
-                - {"value":"2-2","label":"11月30日 · 澀谷"}
-                - {"value":"2-3","label":"11月30日 · 原宿 Google Store"}
-                - {"value":"2-4","label":"11月30日 · 秋葉原自由活動"}
-                - {"value":"2-5","label":"11月30日 · 肉屋橫丁 秋葉原店"}
-                - {"value":"2-6","label":"11月30日 · 返回上野酒店"}
-                - {"value":"3-0","label":"12月1日 · 皇居乾通秋季特別公開"}
-                - {"value":"3-1","label":"12月1日 · 北之丸公園"}
-                - {"value":"3-2","label":"12月1日 · 銀座自由購物"}
-                - {"value":"3-3","label":"12月1日 · 東京焼肉いのうえ 銀座店"}
-                - {"value":"3-4","label":"12月1日 · 東京站 · 行幸通 · 丸之內"}
-                - {"value":"3-5","label":"12月1日 · 返回上野"}
-                - {"value":"4-0","label":"12月2日 · 上野 APA 酒店退房"}
-                - {"value":"4-1","label":"12月2日 · 六義園日間散步"}
-                - {"value":"4-2","label":"12月2日 · 淺草雷門及淺草寺"}
-                - {"value":"4-3","label":"12月2日 · 午餐"}
-                - {"value":"4-4","label":"12月2日 · 阿美橫町 · 御徒町"}
-                - {"value":"4-5","label":"12月2日 · 上野酒店取行李"}
-                - {"value":"4-6","label":"12月2日 · 京成上野站 · 成田機場"}
-                - {"value":"4-7","label":"12月2日 · CX501 成田飛香港"}
-          - name: featured
-            label: 顯示於旅行日記
-            description: 選好同日景點後開啟。每站最多顯示三張。
-            type: boolean
-            default: false
-          - name: primary
-            label: 設為該景點主相
-            description: 須同時開啟「顯示於旅行日記」。同站只需選一張，家庭合照優先。多張設為主相時，以清單次序第一張為準。
-            type: boolean
-            default: false
-          - name: fit
-            hidden: true
-            label: 預覽裁切
-            type: select
-            options:
-              values:
-                - { value: cover, label: 填滿相框 }
-                - { value: contain, label: 顯示完整相片 }
-          - name: focus
-            hidden: true
-            label: 裁切焦點
-            type: string
+      - name: src
+        label: 相片縮圖
+        type: image
+        required: true
+        options:
+          media: travel_photos
+          extensions: [webp, jpg, jpeg, png, avif]
+      - name: label
+        label: 相片說明
+        type: string
+        required: true
+      - name: day
+        label: 日期
+        type: select
+        required: true
+        options:
+          values:
+            - {"value":"0","label":"Day 1 · 11月28日"}
+            - {"value":"1","label":"Day 2 · 11月29日"}
+            - {"value":"2","label":"Day 3 · 11月30日"}
+            - {"value":"3","label":"Day 4 · 12月1日"}
+            - {"value":"4","label":"Day 5 · 12月2日"}
+      - name: destination
+        label: 景點
+        description: 可留空。加入旅行日記時，請選擇與旅程日期相同的景點。
+        type: select
+        options:
+          values:
+            - {"value":"0-6","label":"11月28日 · 香港機場出發"}
+            - {"value":"0-0","label":"11月28日 · 抵達成田機場"}
+            - {"value":"0-1","label":"11月28日 · 上野 APA 酒店放行李"}
+            - {"value":"0-2","label":"11月28日 · 六本木之丘 · 櫸樹坂"}
+            - {"value":"0-3","label":"11月28日 · 六本木晚餐"}
+            - {"value":"0-4","label":"11月28日 · Tokyo Midtown 聖誕燈飾"}
+            - {"value":"0-5","label":"11月28日 · 返回上野"}
+            - {"value":"1-0","label":"11月29日 · 上野恩賜公園"}
+            - {"value":"1-1","label":"11月29日 · 新宿御苑"}
+            - {"value":"1-2","label":"11月29日 · 午餐"}
+            - {"value":"1-3","label":"11月29日 · 新宿自由購物 · 歌舞伎町"}
+            - {"value":"1-4","label":"11月29日 · 明治神宮外苑銀杏並木"}
+            - {"value":"1-5","label":"11月29日 · 大田黑公園夜楓"}
+            - {"value":"1-6","label":"11月29日 · 晚餐"}
+            - {"value":"1-7","label":"11月29日 · 返回上野酒店"}
+            - {"value":"2-0","label":"11月30日 · 東京大學本鄉校園"}
+            - {"value":"2-1","label":"11月30日 · 小石川後樂園"}
+            - {"value":"2-2","label":"11月30日 · 澀谷"}
+            - {"value":"2-3","label":"11月30日 · 原宿 Google Store"}
+            - {"value":"2-4","label":"11月30日 · 秋葉原自由活動"}
+            - {"value":"2-5","label":"11月30日 · 肉屋橫丁 秋葉原店"}
+            - {"value":"2-6","label":"11月30日 · 返回上野酒店"}
+            - {"value":"3-0","label":"12月1日 · 皇居乾通秋季特別公開"}
+            - {"value":"3-1","label":"12月1日 · 北之丸公園"}
+            - {"value":"3-2","label":"12月1日 · 銀座自由購物"}
+            - {"value":"3-3","label":"12月1日 · 東京焼肉いのうえ 銀座店"}
+            - {"value":"3-4","label":"12月1日 · 東京站 · 行幸通 · 丸之內"}
+            - {"value":"3-5","label":"12月1日 · 返回上野"}
+            - {"value":"4-0","label":"12月2日 · 上野 APA 酒店退房"}
+            - {"value":"4-1","label":"12月2日 · 六義園日間散步"}
+            - {"value":"4-2","label":"12月2日 · 淺草雷門及淺草寺"}
+            - {"value":"4-3","label":"12月2日 · 午餐"}
+            - {"value":"4-4","label":"12月2日 · 阿美橫町 · 御徒町"}
+            - {"value":"4-5","label":"12月2日 · 上野酒店取行李"}
+            - {"value":"4-6","label":"12月2日 · 京成上野站 · 成田機場"}
+            - {"value":"4-7","label":"12月2日 · CX501 成田飛香港"}
+      - name: featured
+        label: 旅行日記
+        description: 選好同日景點後開啟。每站最多顯示三張。
+        type: boolean
+        default: false
+      - name: primary
+        label: 主相
+        description: 須同時開啟「顯示於旅行日記」。同站只需選一張，家庭合照優先。多張設為主相時，以排序編號最小的一張為準。
+        type: boolean
+        default: false
+      - name: fit
+        hidden: true
+        label: 預覽裁切
+        type: select
+        options:
+          values:
+            - { value: cover, label: 填滿相框 }
+            - { value: contain, label: 顯示完整相片 }
+      - name: focus
+        hidden: true
+        label: 裁切焦點
+        type: string
+      - name: order
+        label: 排序
+        description: 數字越小越早顯示。可用小數插入兩張相片之間，例如 105 或 105.5。
+        type: number
+        required: true
+        default: 9999
+        options:
+          min: 0

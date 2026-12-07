@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
+import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
@@ -9,11 +9,23 @@ const source = join(root, 'dist');
 const target = resolve(process.argv[2] || '_site');
 if (existsSync(target)) throw new Error('Choose a new output directory: ' + target);
 
-const files = ['index.html', 'styles.css', 'album.js', 'app.js', 'photos.json', 'photo-manager.html'];
+const files = ['index.html', 'styles.css', 'album.js', 'app.js', 'photos.json'];
 const read = (name) => readFileSync(join(source, name), 'utf8');
 const html = read('index.html');
 const album = runInNewContext(read('album.js') + '\nalbum');
-const photos = JSON.parse(read('photos.json')).photos ?? [];
+// Pages CMS stores one editable record per photo. Generate the public JSON at build time.
+const recordsDir = join(source, 'photo-records');
+const photos = readdirSync(recordsDir)
+  .filter(name => name.endsWith('.json'))
+  .map(name => {
+    const entry = JSON.parse(readFileSync(join(recordsDir, name), 'utf8'));
+    if (typeof entry.order !== 'number' || !Number.isFinite(entry.order) || entry.order < 0) {
+      throw new Error('Set a non-negative numeric order for ' + name);
+    }
+    return { name, entry };
+  })
+  .sort((a, b) => a.entry.order - b.entry.order || a.name.localeCompare(b.name))
+  .map(({ entry: { order, ...photo } }) => photo);
 const listedPhotos = new Set();
 const assets = new Set(['assets/share-cover.jpg', album.cover.src, ...album.postcards.map(card => card.src)]);
 for (const match of html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)) assets.add(match[1]);
@@ -97,6 +109,7 @@ for (const name of ['styles.css', 'album.js', 'app.js', 'photos.json']) {
 
 const deployFiles = [...files, ...assets];
 for (const name of deployFiles) {
+  if (name === 'photos.json') continue; // generated above, not a source file
   const file = join(source, name);
   if (!existsSync(file) || !lstatSync(file).isFile()) {
     throw new Error('Missing file: ' + name + '. Restore it or remove the photo entry before deleting its file.');
