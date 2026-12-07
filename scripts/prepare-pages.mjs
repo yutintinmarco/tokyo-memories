@@ -9,13 +9,13 @@ const source = join(root, 'dist');
 const target = resolve(process.argv[2] || '_site');
 if (existsSync(target)) throw new Error('Choose a new output directory: ' + target);
 
-const files = ['index.html', 'styles.css', 'album.js', 'app.js', 'photos.json'];
+const files = ['index.html', 'styles.css', 'album.js', 'app.js', 'photos.json', 'photo-index.html', 'photo-index.json'];
 const read = (name) => readFileSync(join(source, name), 'utf8');
 const html = read('index.html');
 const album = runInNewContext(read('album.js') + '\nalbum');
 // Pages CMS stores one editable record per photo. Generate the public JSON at build time.
 const recordsDir = join(source, 'photo-records');
-const photos = readdirSync(recordsDir)
+const records = readdirSync(recordsDir)
   .filter(name => name.endsWith('.json'))
   .map(name => {
     const entry = JSON.parse(readFileSync(join(recordsDir, name), 'utf8'));
@@ -24,8 +24,8 @@ const photos = readdirSync(recordsDir)
     }
     return { name, entry };
   })
-  .sort((a, b) => a.entry.order - b.entry.order || a.name.localeCompare(b.name))
-  .map(({ entry: { order, ...photo } }) => photo);
+  .sort((a, b) => a.entry.order - b.entry.order || a.name.localeCompare(b.name));
+const photos = records.map(({ entry: { order, ...photo } }) => photo);
 const listedPhotos = new Set();
 const assets = new Set(['assets/share-cover.jpg', album.cover.src, ...album.postcards.map(card => card.src)]);
 for (const match of html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)) assets.add(match[1]);
@@ -100,6 +100,7 @@ if (publishedUrl) {
 }
 
 const publicPhotos = JSON.stringify({ photos });
+const indexPhotos = JSON.stringify({ dates: album.days.map(d => d.date), stops: album.days.map(d => d.stops.map(s => s.title)), photos: photos.map((p,i) => ({ ...p, record: records[i].name, order: records[i].entry.order })) });
 
 // Give each changed file its own URL while retaining the original image URLs.
 for (const name of ['styles.css', 'album.js', 'app.js', 'photos.json']) {
@@ -109,7 +110,7 @@ for (const name of ['styles.css', 'album.js', 'app.js', 'photos.json']) {
 
 const deployFiles = [...files, ...assets];
 for (const name of deployFiles) {
-  if (name === 'photos.json') continue; // generated above, not a source file
+  if (name === 'photos.json' || name === 'photo-index.json') continue; // generated above, not a source file
   const file = join(source, name);
   if (!existsSync(file) || !lstatSync(file).isFile()) {
     throw new Error('Missing file: ' + name + '. Restore it or remove the photo entry before deleting its file.');
@@ -120,6 +121,7 @@ for (const name of deployFiles) {
   mkdirSync(dirname(destination), { recursive: true });
   if (name === 'index.html') writeFileSync(destination, publicHtml);
   else if (name === 'photos.json') writeFileSync(destination, publicPhotos);
+  else if (name === 'photo-index.json') writeFileSync(destination, indexPhotos);
   else copyFileSync(join(source, name), destination);
 }
 console.log('Prepared ' + deployFiles.length + ' files and ' + photos.length + ' gallery entries.');
