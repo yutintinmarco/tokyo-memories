@@ -9,7 +9,7 @@ const source = join(root, 'dist');
 const target = resolve(process.argv[2] || '_site');
 if (existsSync(target)) throw new Error('Choose a new output directory: ' + target);
 
-const files = ['index.html', 'styles.css', 'album.js', 'app.js', 'photos.json'];
+const files = ['index.html', 'styles.css', 'album.js', 'app.js', 'photos.json', 'photo-manager.html'];
 const read = (name) => readFileSync(join(source, name), 'utf8');
 const html = read('index.html');
 const album = runInNewContext(read('album.js') + '\nalbum');
